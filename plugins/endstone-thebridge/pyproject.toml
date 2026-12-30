@@ -1,0 +1,18 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "endstone-thebridge"
+version = "0.1.0"
+description = "The Bridge minigame (1v1 / 2v2 / 3v3) for Endstone Bedrock servers"
+requires-python = ">=3.9"
+dependencies = [
+    "endstone",
+]
+
+[project.entry-points."endstone"]
+thebridge = "endstone_thebridge:TheBridge"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/endstone_thebridge"]
