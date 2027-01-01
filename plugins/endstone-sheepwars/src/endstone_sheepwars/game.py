@@ -504,6 +504,14 @@ class SheepWarsPlugin(Plugin):
         player.teleport(Location(dimension, x, y, z))
         player.remove_scoreboard_tag(PLAYER_TAG)
 
+    def actors(self):
+        """Live actors by id.
+
+        Never keep an Actor between two ticks: once the game removes it, any use of it,
+        even is_valid, crashes the server. Keep its id and look it up here instead.
+        """
+        return {actor.id: actor for actor in self.server.level.actors}
+
     def online(self, match):
         for name, state in list(match.players.items()):
             player = self.server.get_player(name)

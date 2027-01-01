@@ -62,7 +62,7 @@ class MagicWool:
                 if state.alive and distance < best:
                     nearest, best = (match, player.name), distance
         if nearest is not None:
-            self.arrows[arrow.id] = (nearest[0], nearest[1], arrow)
+            self.arrows[arrow.id] = nearest
 
     def tick(self, step):
         for match in list(self.plugin.matches.values()):
@@ -77,8 +77,12 @@ class MagicWool:
                 self.paint(match, step // 8)
                 x, y, z = match.magic
                 self.plugin.show(match, "minecraft:endrod", (x + 0.5 + random.uniform(-0.9, 0.9), y + random.uniform(0, 1.2), z + 0.5 + random.uniform(-0.9, 0.9)))
-        for key, (match, name, arrow) in list(self.arrows.items()):
-            if match.magic is None or not arrow.is_valid:
+        if not self.arrows:
+            return
+        actors = self.plugin.actors()
+        for key, (match, name) in list(self.arrows.items()):
+            arrow = actors.get(key)
+            if match.magic is None or arrow is None:
                 self.arrows.pop(key, None)
                 continue
             loc = arrow.location

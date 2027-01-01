@@ -4,7 +4,7 @@ Deux équipes de cinq s'affrontent à coups de moutons explosifs, aveuglants ou 
 
 | | |
 | --- | --- |
-| Version | 2.1.0 |
+| Version | 2.1.1 |
 | Endstone | API 0.11 |
 | Mode | `classic` (2 équipes de 5) |
 | Joueurs | 2 à 10 |
@@ -22,7 +22,7 @@ Deux équipes de cinq s'affrontent à coups de moutons explosifs, aveuglants ou 
 
 ## Installation
 
-1. Copie `dist/endstone_sheepwars-2.1.0-py3-none-any.whl` dans le dossier `plugins/` du serveur.
+1. Copie `dist/endstone_sheepwars-2.1.1-py3-none-any.whl` dans le dossier `plugins/` du serveur.
 2. Redémarre le serveur.
 
 Les moutons personnalisés (`omniworlds:boom_sheep`, `omniworlds:boom_sheep_item`, etc.) viennent d'un addon qui n'est pas dans ce dépôt. Sans lui, le plugin fonctionne quand même : il utilise des moutons normaux et de la laine de couleur.

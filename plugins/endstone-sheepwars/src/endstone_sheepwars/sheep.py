@@ -101,7 +101,7 @@ class Sheep:
     gravity: float
     yaw: float
     tag: str
-    actor: object = None
+    actor_id: object = None
     small: bool = False
     age: int = 0
     timer: int = 0
@@ -205,23 +205,25 @@ class Flock:
             return None
         actor.add_scoreboard_tag(SHEEP_TAG)
         actor.add_scoreboard_tag(tag)
-        sheep = Sheep(match, kind, owner, team, origin, list(position), list(velocity), gravity, yaw, tag, actor, small)
-        self.rename(sheep, kind.name)
+        sheep = Sheep(match, kind, owner, team, origin, list(position), list(velocity), gravity, yaw, tag, actor.id, small)
+        self.rename(sheep, kind.name, actor)
         self.flock.append(sheep)
         return sheep
 
-    def rename(self, sheep, label):
+    def rename(self, sheep, label, actor=None):
         if label == sheep.label:
             return
         sheep.label = label
-        try:
-            sheep.actor.name_tag = label
-            sheep.actor.is_name_tag_visible = bool(label)
-            sheep.actor.is_name_tag_always_visible = bool(label)
-        except Exception:
-            pass
+        actor = actor or self.plugin.actors().get(sheep.actor_id)
+        if actor is not None:
+            actor.name_tag = label
+            actor.is_name_tag_visible = bool(label)
+            actor.is_name_tag_always_visible = bool(label)
 
     def tick(self):
+        if not self.flock:
+            return
+        actors = self.plugin.actors()
         for sheep in list(self.flock):
             if sheep not in self.flock:
                 continue
@@ -229,21 +231,21 @@ class Flock:
                 self.remove(sheep)
                 continue
             try:
-                self.advance(sheep)
+                self.advance(sheep, actors.get(sheep.actor_id))
             except Exception as error:
                 self.plugin.logger.warning(f"{sheep.kind.key} sheep failed: {error!r}")
                 self.remove(sheep)
 
-    def advance(self, sheep):
+    def advance(self, sheep, actor):
         dimension = self.plugin.dimension(sheep.match.arena["dimension"])
         sheep.age += 1
         if sheep.flying:
             self.fly(sheep, dimension)
         else:
             self.stand(sheep, dimension)
-        if sheep in self.flock:
+        if actor is not None and sheep in self.flock:
             x, y, z = sheep.position
-            sheep.actor.teleport(Location(dimension, x, y - sheep.sink, z, yaw=sheep.yaw))
+            actor.teleport(Location(dimension, x, y - sheep.sink, z, yaw=sheep.yaw))
 
     @staticmethod
     def contact(dimension, position):
@@ -642,7 +644,6 @@ class Flock:
         self.flock.remove(sheep)
         inside, sheep.inside = sheep.inside, set()
         self.unblind(sheep.match, inside)
-        try:
-            sheep.actor.remove()
-        except Exception as error:
-            self.plugin.logger.warning(f"Could not remove a sheep: {error}")
+        actor = self.plugin.actors().get(sheep.actor_id)
+        if actor is not None:
+            actor.remove()
