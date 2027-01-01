@@ -59,6 +59,7 @@ class PlayerState:
     tools: set = field(default_factory=set)
     alive: bool = True
     respawn_in: int = 0
+    arrived: bool = False
     last_attacker: str = ""
     previous_tag: str = ""
 
@@ -302,17 +303,20 @@ class BedWarsPlugin(Plugin):
         except Exception as error:
             self.logger.warning(f"Rank plugin call {method} failed for {name}: {error}")
 
+    def to_spawn(self, player, state):
+        arena = state.match.arena
+        x, y, z, yaw = arena["points"]["teams"][state.team]["spawn"]
+        state.arrived = False
+        player.teleport(Location(self.dimension(arena["dimension"]), x, y, z, yaw=yaw, pitch=0.0))
+
     def spawn(self, player, state):
-        match = state.match
-        x, y, z, yaw = match.arena["points"]["teams"][state.team]["spawn"]
-        dimension = self.dimension(match.arena["dimension"])
         state.alive = True
         state.respawn_in = 0
         state.last_attacker = ""
         self.trace(f"4 game mode {player.name}")
         player.game_mode = GameMode.SURVIVAL
         self.trace(f"5 teleport {player.name}")
-        player.teleport(Location(dimension, x, y, z, yaw=yaw, pitch=0.0))
+        self.to_spawn(player, state)
         player.health = player.max_health
         self.trace(f"6 inventory {player.name}")
         player.inventory.clear()
@@ -673,8 +677,15 @@ class BedWarsPlugin(Plugin):
         state = self.states.get(player.name)
         if state is None or not state.alive or state.match.ended:
             return
-        if event.to_location.y < state.match.arena["origin"][1]:
-            self.die(player, state)
+        to = event.to_location
+        if not state.arrived:
+            # Until the client has handled the teleport, it still reports its old position.
+            state.arrived = self.inside(state.match, (to.x, to.y, to.z))
+        elif to.y < state.match.arena["origin"][1]:
+            if state.match.elapsed < 0:
+                self.to_spawn(player, state)
+            else:
+                self.die(player, state)
 
     @event_handler
     def on_player_death(self, event: PlayerDeathEvent):

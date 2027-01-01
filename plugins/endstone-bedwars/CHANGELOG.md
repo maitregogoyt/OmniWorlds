@@ -1,5 +1,12 @@
 # Nouveautés de BedWars
 
+## 0.7.2
+
+- Corrige la mort des joueurs au début de la partie : leur ancienne position au lobby était prise pour une chute dans le vide.
+- Un joueur qui tombe pendant le décompte est ramené à son spawn au lieu de mourir.
+
+Pour mettre à jour depuis la 0.7.0 ou la 0.7.1, remplace le `.whl` et redémarre le serveur. Les arènes ne changent pas.
+
 ## 0.7.1
 
 - Corrige un crash du serveur (SIGSEGV) quand un villageois, un hologramme ou une boule de feu disparaissait pendant une partie.

@@ -4,7 +4,7 @@ Huit équipes de trois joueurs, chacune sur son île avec un lit. Tant que le li
 
 | | |
 | --- | --- |
-| Version | 0.7.1 |
+| Version | 0.7.2 |
 | Endstone | API 0.11 |
 | Mode | `trio` (8 équipes de 3) |
 | Joueurs | 2 à 24 |
@@ -21,7 +21,7 @@ Huit équipes de trois joueurs, chacune sur son île avec un lit. Tant que le li
 
 ## Installation
 
-1. Copie `dist/endstone_bedwars-0.7.1-py3-none-any.whl` dans le dossier `plugins/` du serveur.
+1. Copie `dist/endstone_bedwars-0.7.2-py3-none-any.whl` dans le dossier `plugins/` du serveur.
 2. Redémarre le serveur.
 
 Le plugin dépend de `bedrock-protocol-packets-ng` 0.0.11, qui sert à afficher la boutique sous forme de coffre. Si le coffre ne peut pas s'ouvrir, la boutique s'affiche sous forme de menu.
@@ -38,7 +38,7 @@ Le plugin dépend de `bedrock-protocol-packets-ng` 0.0.11, qui sert à afficher 
 - **Lit debout** : réapparition après environ 5 secondes.
 - **Lit détruit** : la mort est définitive, le joueur devient spectateur.
 - On garde son armure achetée et ses cisailles. Les autres objets sont perdus.
-- Tomber sous l'arène compte comme une mort.
+- Tomber sous l'arène compte comme une mort. Pendant le décompte, le joueur est simplement ramené à son spawn.
 - Quitter la partie est définitif : on ne peut pas y revenir.
 
 ### Ressources
