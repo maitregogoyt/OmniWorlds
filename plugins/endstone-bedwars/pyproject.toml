@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "endstone-bedwars"
+version = "0.6.1"
+description = "BedWars minigame (8 teams of 3) for Endstone Bedrock servers"
+requires-python = ">=3.9"
+dependencies = [
+    "bedrock-protocol-packets-ng==0.0.11",
+    "endstone",
+]
+
+[project.entry-points."endstone"]
+bedwars = "endstone_bedwars:BedWars"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/endstone_bedwars"]
