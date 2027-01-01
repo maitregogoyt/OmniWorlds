@@ -1,0 +1,18 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "endstone-sheepwars"
+version = "2.1.0"
+description = "SheepWars minigame (2 teams of 5) for Endstone Bedrock servers"
+requires-python = ">=3.9"
+dependencies = [
+    "endstone",
+]
+
+[project.entry-points."endstone"]
+sheepwars = "endstone_sheepwars:SheepWars"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/endstone_sheepwars"]
