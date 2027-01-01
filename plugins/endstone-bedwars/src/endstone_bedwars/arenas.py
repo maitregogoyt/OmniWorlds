@@ -12,7 +12,7 @@ FILL_TILE = 32
 NAME_RE = re.compile(r"^[a-z0-9_]{1,24}$")
 MODES = {"trio": 3}
 TEAMS = ("red", "blue", "green", "yellow", "cyan", "white", "pink", "gray")
-TEAM_POINTS = ("spawn", "bed", "shop", "forge")
+TEAM_POINTS = ("spawn", "bed", "shop", "upgrade", "forge")
 MAP_POINTS = ("diamond", "emerald")
 PERMISSION = "bedwars.command.admin"
 
@@ -263,7 +263,7 @@ class ArenaManager:
         if point in MAP_POINTS:
             template["points"][point].append(rel)
             player.send_message(f"{point} generator #{len(template['points'][point])} added.")
-        elif point in TEAM_POINTS + ("upgrade",):
+        elif point in TEAM_POINTS:
             team = args[2] if len(args) > 2 else ""
             if team not in TEAMS:
                 player.send_message(f"Team must be one of: {', '.join(TEAMS)}")

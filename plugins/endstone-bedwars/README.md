@@ -4,7 +4,7 @@ Huit équipes de trois joueurs, chacune sur son île avec un lit. Tant que le li
 
 | | |
 | --- | --- |
-| Version | 0.6.1 |
+| Version | 0.7.0 |
 | Endstone | API 0.11 |
 | Mode | `trio` (8 équipes de 3) |
 | Joueurs | 2 à 24 |
@@ -21,7 +21,7 @@ Huit équipes de trois joueurs, chacune sur son île avec un lit. Tant que le li
 
 ## Installation
 
-1. Copie `dist/endstone_bedwars-0.6.1-py3-none-any.whl` dans le dossier `plugins/` du serveur.
+1. Copie `dist/endstone_bedwars-0.7.0-py3-none-any.whl` dans le dossier `plugins/` du serveur.
 2. Redémarre le serveur.
 
 Le plugin dépend de `bedrock-protocol-packets-ng` 0.0.11, qui sert à afficher la boutique sous forme de coffre. Si le coffre ne peut pas s'ouvrir, la boutique s'affiche sous forme de menu.
@@ -67,7 +67,10 @@ Le plugin dépend de `bedrock-protocol-packets-ng` 0.0.11, qui sert à afficher 
 
 ## Boutique
 
-Clique sur le villageois **Boutique** de l'île, ou utilise `/shopbedwars` à moins de 6 blocs.
+Chaque île a deux villageois :
+
+- **Boutique** vend les blocs, armes, armures et outils. On peut aussi l'ouvrir avec `/shopbedwars`, à moins de 6 blocs.
+- **Améliorations** vend les améliorations d'équipe, dont la forge.
 
 | Catégorie | Article | Prix |
 | --- | --- | --- |
@@ -96,7 +99,7 @@ Une armure achetée remplace les jambières et les bottes. Le casque et le plast
 
 ### Améliorations d'équipe
 
-Elles se paient en diamants et profitent à toute l'équipe.
+Elles s'achètent auprès du villageois **Améliorations**, se paient en diamants et profitent à toute l'équipe.
 
 | Amélioration | Prix par niveau | Effet |
 | --- | --- | --- |
@@ -166,6 +169,7 @@ Mets-toi à l'endroit voulu. La direction de ton regard est enregistrée aussi. 
 /setbedwars trio spawn red
 /setbedwars trio bed red
 /setbedwars trio shop red
+/setbedwars trio upgrade red
 /setbedwars trio forge red
 ```
 
@@ -175,9 +179,9 @@ Mets-toi à l'endroit voulu. La direction de ton regard est enregistrée aussi. 
 | `bed` | Sur le lit ou juste à côté (1 bloc maximum) | oui |
 | `shop` | Là où sera le villageois de la boutique | oui |
 | `forge` | Là où tombent le fer et l'or | oui |
-| `upgrade` | Là où sera le villageois des améliorations | non |
+| `upgrade` | Là où sera le villageois des améliorations (forge, protection...) | oui |
 
-Sans point `upgrade`, les améliorations restent accessibles depuis la boutique.
+**Arène créée avant la 0.7.0 ?** Si elle n'a pas de point `upgrade`, elle reste jouable et garde les améliorations dans la boutique. Pour avoir les deux villageois, place le point `upgrade` des 8 équipes, puis supprime l'arène avec `/cutarenabedwars` et replace-la.
 
 Recommence pour **les 8 équipes** :
 

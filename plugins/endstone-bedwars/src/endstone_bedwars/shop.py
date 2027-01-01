@@ -68,6 +68,11 @@ def chest_library():
     return inventoryui
 
 
+def has_upgrade_npc(state):
+    """Arenas placed before 0.7.0 may not have one: their shop keeps the upgrades."""
+    return bool(state.match.arena["points"]["teams"][state.team].get("upgrade"))
+
+
 def icon(item_type, amount, name, lore):
     item = ItemStack(f"minecraft:{item_type}", amount)
     meta = item.item_meta
@@ -159,8 +164,8 @@ class Shop:
                 self.plugin.logger.warning(traceback.format_exc())
 
     def open_chest(self, library, player, state, upgrade=False):
-        menu = library.Menu(library.MenuType.CHEST, "Boutique")
-        view = {"category": UPGRADE_TAB if upgrade else next(iter(TABS))}
+        menu = library.Menu(library.MenuType.CHEST, UPGRADE_TAB if upgrade else "Boutique")
+        view = {"category": UPGRADE_TAB if upgrade else next(iter(TABS)), "upgrade": upgrade}
         name = player.name
 
         def on_click(transaction):
@@ -168,20 +173,18 @@ class Shop:
             self.plugin.later(1, lambda: self.click(name, menu, view, slot))
             return transaction.discard()
 
-        self.fill(menu, view["category"], state)
+        self.fill(menu, view, state)
         menu.set_listener(on_click)
         menu.send_to(player)
         self.menus[name] = menu
 
-    def fill(self, menu, category, state):
+    def fill(self, menu, view, state):
         from . import upgrades
 
+        category = view["category"]
         menu.inventory.clear()
-        for slot, (tab, item_type) in enumerate(TABS.items()):
-            color = "§a" if tab == category else "§f"
-            menu.inventory.set_item(slot, icon(item_type.format(team=state.team), 1, f"{color}{tab}", []))
-        color = "§a" if category == UPGRADE_TAB else "§b"
-        menu.inventory.set_item(UPGRADE_SLOT, icon("anvil", 1, f"{color}{UPGRADE_TAB} d'équipe", []))
+        if not view["upgrade"]:
+            self.fill_tabs(menu, category, state)
         if category == UPGRADE_TAB:
             for offset, (key, label, item_type, current, maximum, price, description) in enumerate(upgrades.offers(state)):
                 cost = "§aMaximum" if price is None else f"§7Prix : §b{price} diamant(s)"
@@ -193,6 +196,14 @@ class Shop:
             lore = [f"§7Prix : §f{price} {currency[1]}"]
             menu.inventory.set_item(FIRST_ITEM_SLOT + offset, icon(item_type, amount, f"§e{label}", lore))
 
+    def fill_tabs(self, menu, category, state):
+        for slot, (tab, item_type) in enumerate(TABS.items()):
+            color = "§a" if tab == category else "§f"
+            menu.inventory.set_item(slot, icon(item_type.format(team=state.team), 1, f"{color}{tab}", []))
+        if not has_upgrade_npc(state):
+            color = "§a" if category == UPGRADE_TAB else "§b"
+            menu.inventory.set_item(UPGRADE_SLOT, icon("anvil", 1, f"{color}{UPGRADE_TAB} d'équipe", []))
+
     def click(self, name, menu, view, slot):
         from . import upgrades
 
@@ -202,19 +213,19 @@ class Shop:
         state = self.plugin.can_shop(player)
         if state is None:
             return
-        if 0 <= slot < len(TABS):
+        if not view["upgrade"] and 0 <= slot < len(TABS):
             view["category"] = list(TABS)[slot]
-            self.fill(menu, view["category"], state)
+            self.fill(menu, view, state)
             return
-        if slot == UPGRADE_SLOT:
+        if not view["upgrade"] and slot == UPGRADE_SLOT and not has_upgrade_npc(state):
             view["category"] = UPGRADE_TAB
-            self.fill(menu, UPGRADE_TAB, state)
+            self.fill(menu, view, state)
             return
         if view["category"] == UPGRADE_TAB:
             keys = list(upgrades.UPGRADES)
             index = slot - FIRST_ITEM_SLOT
             if 0 <= index < len(keys) and upgrades.purchase(self.plugin, player, state, keys[index]):
-                self.fill(menu, UPGRADE_TAB, state)
+                self.fill(menu, view, state)
             return
         entries = CATEGORIES[view["category"]]
         index = slot - FIRST_ITEM_SLOT
@@ -222,10 +233,14 @@ class Shop:
             self.purchase(player, entries[index])
 
     def open_form(self, player):
+        state = self.plugin.can_shop(player)
+        if state is None:
+            return
         form = ActionForm(title="Boutique")
         for category in CATEGORIES:
             form.add_button(category, on_click=lambda p, c=category: self.open_category(p, c))
-        form.add_button(f"{UPGRADE_TAB} d'équipe", on_click=self.open_upgrade_form)
+        if not has_upgrade_npc(state):
+            form.add_button(f"{UPGRADE_TAB} d'équipe", on_click=self.open_upgrade_form)
         player.send_form(form)
 
     def open_upgrade_form(self, player):
@@ -238,7 +253,8 @@ class Shop:
         for key, label, _, current, maximum, price, _ in upgrades.offers(state):
             cost = "Maximum" if price is None else f"{price} diamant(s)"
             form.add_button(f"{label} {current}/{maximum}\n{cost}", on_click=lambda p, k=key: self.buy_upgrade(p, k))
-        form.add_button("Retour", on_click=self.open_form)
+        if not has_upgrade_npc(state):
+            form.add_button("Retour", on_click=self.open_form)
         player.send_form(form)
 
     def buy_upgrade(self, player, key):
