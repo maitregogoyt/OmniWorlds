@@ -8,7 +8,7 @@ Chaque page explique le jeu, les commandes et la création d'une arène.
 
 | Jeu | Version | Équipes | Principe |
 | --- | --- | --- | --- |
-| [TheBridge](plugins/endstone-thebridge/README.md) | 0.3.0 | 1v1, 2v2, 3v3 | Traverser le pont et sauter dans le trou adverse |
+| [TheBridge](plugins/endstone-thebridge/README.md) | 0.3.1 | 1v1, 2v2, 3v3 | Traverser le pont et sauter dans le trou adverse |
 | [BedWars](plugins/endstone-bedwars/README.md) | 0.9.0 | 8 équipes de 3 | Détruire les lits et éliminer les autres équipes |
 | [SheepWars](plugins/endstone-sheepwars/README.md) | 2.3.0 | 2 équipes de 5 | S'affronter à coups de moutons |
 

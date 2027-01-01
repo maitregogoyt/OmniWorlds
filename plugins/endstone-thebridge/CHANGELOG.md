@@ -1,5 +1,9 @@
 # Nouveautés de TheBridge
 
+## 0.3.1
+
+- Corrige les joueurs bloqués, comme dans un menu, quand la partie se terminait pendant leur mort. Cela touchait surtout celui qui marquait le dernier point.
+
 ## 0.3.0
 
 - Une barre en haut de l'écran affiche le score des deux équipes et le temps restant.

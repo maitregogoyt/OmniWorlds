@@ -1469,8 +1469,14 @@ class BridgePlugin(Plugin):
         player = event.player
         name = player.name
         lobby = self.player_to_match.get(name)
+        ended_while_dead = name in self.pending_crash_cleanup
+        if ended_while_dead:
+            self.pending_crash_cleanup.discard(name)
+            self.clear_pending_inventory_reset(name)
         if lobby is None:
             PENDING_RESPAWN_TEAM.pop(name, None)
+            if ended_while_dead:
+                self.server.scheduler.run_task(self, lambda: self.finish_lobby_return(name), delay=1, period=0)
             return
 
         team = PENDING_RESPAWN_TEAM.pop(name, None)
@@ -2216,11 +2222,25 @@ class BridgePlugin(Plugin):
             player.inventory.chestplate = None
             player.inventory.leggings = None
             player.inventory.boots = None
-            player.health = player.max_health
         except Exception:
             pass
 
         self.clear_name_tag(player.name)
+
+        if player.is_dead or player.health <= 0:
+            # Soigner un joueur mort bloque son écran de mort : on attend sa réapparition,
+            # ou sa prochaine connexion s'il quitte avant.
+            self.mark_pending_inventory_reset(player.name)
+            return
+        self.send_player_to_lobby(player)
+
+    def finish_lobby_return(self, name: str):
+        player = self.server.get_player(name)
+        if player is not None and name not in self.player_to_match:
+            self.send_player_to_lobby(player)
+
+    def send_player_to_lobby(self, player):
+        player.health = player.max_health
 
         world = self.get_dimension_safe(SPAWN_WORLD)
         if world is None:
