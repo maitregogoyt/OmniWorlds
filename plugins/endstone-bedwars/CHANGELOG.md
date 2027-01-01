@@ -1,5 +1,12 @@
 # Nouveautés de BedWars
 
+## 0.7.1
+
+- Corrige un crash du serveur (SIGSEGV) quand un villageois, un hologramme ou une boule de feu disparaissait pendant une partie.
+- La console signale maintenant quand un villageois ou un hologramme disparaît.
+
+Pour mettre à jour depuis la 0.7.0, remplace le `.whl` et redémarre le serveur. Les arènes ne changent pas.
+
 ## 0.7.0
 
 ### Nouveautés

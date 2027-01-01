@@ -72,6 +72,7 @@ class Match:
     placed: set = field(default_factory=set)
     villagers: list = field(default_factory=list)
     holograms: list = field(default_factory=list)
+    lost: set = field(default_factory=set)
     upgrades: dict = field(default_factory=dict)
     forge: dict = field(default_factory=dict)
     tagged: set = field(default_factory=set)
@@ -215,6 +216,14 @@ class BedWarsPlugin(Plugin):
             if team not in match.beds:
                 self.later(40, lambda t=team: self.destroy_bed_blocks(match, t))
 
+    def actors(self):
+        """Live actors by id.
+
+        Never keep an Actor between two ticks: once the game removes it, any use of it,
+        even is_valid, crashes the server. Keep its id and look it up here instead.
+        """
+        return {actor.id: actor for actor in self.server.level.actors}
+
     def spawn_villagers(self, match):
         if match.ended:
             return
@@ -229,7 +238,7 @@ class BedWarsPlugin(Plugin):
             villager = dimension.spawn_actor(Location(dimension, x, y, z, yaw=yaw), "minecraft:villager_v2")
             villager.name_tag = "§eBoutique"
             villager.add_scoreboard_tag("bedwars_shop")
-            match.villagers.append((villager, (x, y, z, yaw)))
+            match.villagers.append((villager.id, (x, y, z, yaw)))
             point = match.arena["points"]["teams"][team].get("upgrade")
             if point:
                 x, y, z, yaw = point
@@ -237,7 +246,7 @@ class BedWarsPlugin(Plugin):
                 npc.name_tag = "§bAméliorations"
                 npc.add_scoreboard_tag("bedwars_shop")
                 npc.add_scoreboard_tag("bedwars_upgrade")
-                match.villagers.append((npc, (x, y, z, yaw)))
+                match.villagers.append((npc.id, (x, y, z, yaw)))
         self.trace("10 holograms")
         self.spawn_holograms(match, dimension)
         self.trace("11 npc effects")
@@ -253,19 +262,20 @@ class BedWarsPlugin(Plugin):
                 holder.add_scoreboard_tag("bedwars_holo")
                 holder.is_name_tag_visible = True
                 holder.is_name_tag_always_visible = True
-                match.villagers.append((holder, spot))
-                match.holograms.append((holder, kind))
+                match.villagers.append((holder.id, spot))
+                match.holograms.append((holder.id, kind))
         self.arenas.command(match.arena["dimension"], "effect @e[tag=bedwars_holo] invisibility 100000 0 true", quiet=True)
         self.update_holograms(match)
 
     def update_holograms(self, match):
-        for holder, kind in match.holograms:
+        actors = self.actors()
+        for actor_id, kind in match.holograms:
+            holder = actors.get(actor_id)
+            if holder is None:
+                continue
             interval = MAP_GENERATORS[kind][1]
             remaining = interval - max(match.elapsed, 0) % interval
-            try:
-                holder.name_tag = f"{GENERATOR_NAMES[kind]}\n§fdans §e{remaining}s"
-            except Exception:
-                pass
+            holder.name_tag = f"{GENERATOR_NAMES[kind]}\n§fdans §e{remaining}s"
 
     def update_name_tags(self):
         for match in list(self.matches.values()):
@@ -406,15 +416,19 @@ class BedWarsPlugin(Plugin):
 
     def keep_villagers(self, match):
         dimension = self.dimension(match.arena["dimension"])
-        for villager, (x, y, z, yaw) in match.villagers:
-            try:
+        actors = self.actors()
+        for actor_id, (x, y, z, yaw) in match.villagers:
+            villager = actors.get(actor_id)
+            if villager is not None:
                 villager.teleport(Location(dimension, x, y, z, yaw=yaw))
-            except Exception:
-                pass
+            elif actor_id not in match.lost:
+                match.lost.add(actor_id)
+                self.logger.warning(f"A shop NPC or hologram of '{match.name}' disappeared near {x:.0f} {y:.0f} {z:.0f}")
 
     def freeze_villagers(self):
         for match in list(self.matches.values()):
-            self.keep_villagers(match)
+            if match.villagers:
+                self.keep_villagers(match)
 
     def check_winner(self, match):
         if match.ended:
@@ -446,11 +460,11 @@ class BedWarsPlugin(Plugin):
         self.notify_matchmaking(match.name)
 
     def remove_villagers(self, match):
-        for villager, _ in match.villagers:
-            try:
+        actors = self.actors()
+        for actor_id, _ in match.villagers:
+            villager = actors.get(actor_id)
+            if villager is not None:
                 villager.remove()
-            except Exception as error:
-                self.logger.warning(f"Could not remove a shop villager: {error}")
         match.villagers.clear()
         match.holograms.clear()
 
