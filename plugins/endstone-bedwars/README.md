@@ -4,11 +4,11 @@ Huit équipes de trois joueurs, chacune sur son île avec un lit. Tant que le li
 
 | | |
 | --- | --- |
-| Version | 0.10.0 |
+| Version | 0.11.0 |
 | Endstone | API 0.11 |
 | Mode | `trio` (8 équipes de 3) |
 | Joueurs | 2 à 24 |
-| Durée | 40 minutes maximum, puis égalité |
+| Durée | 30 minutes maximum, puis égalité |
 
 - [Installation](#installation)
 - [Déroulement d'une partie](#déroulement-dune-partie)
@@ -68,6 +68,15 @@ La barre en haut de l'écran montre le temps restant. Elle devient rouge pour le
 | Diamant | Générateurs `diamond` | 1 toutes les 30 secondes |
 | Émeraude | Générateurs `emerald` | 1 toutes les 60 secondes |
 
+Les générateurs de diamants et d'émeraudes s'améliorent pendant la partie. Un bloc flottant au-dessus de chacun montre son niveau et le temps avant le prochain objet.
+
+| Temps de jeu | Diamants | Émeraudes |
+| --- | --- | --- |
+| Début | Niveau 1 : toutes les 30 s | Niveau 1 : toutes les 60 s |
+| 10 minutes | Niveau 2 : toutes les 20 s | |
+| 15 minutes | | Niveau 2 : toutes les 40 s |
+| 20 minutes | Niveau 3 : toutes les 15 s | Niveau 3 : toutes les 30 s |
+
 ### Règles
 
 - On ne peut casser que les blocs posés par les joueurs, et les lits adverses.
@@ -122,7 +131,7 @@ Elles s'achètent auprès du villageois **Améliorations**, se paient en diamant
 | Amélioration | Prix par niveau | Effet |
 | --- | --- | --- |
 | Épées tranchantes | 8 | Tranchant I sur les épées |
-| Armure renforcée | 5, 10, 20, 30 | Protection I à IV |
+| Armure renforcée | 5, 10, 20 | Protection I à III |
 | Mineur rapide | 4, 6 | Célérité I puis II |
 | Forge améliorée | 4, 8, 12, 16 | Voir ci-dessous |
 | Soin de base | 3 | Rend un demi-cœur toutes les 2 secondes à moins de 12 blocs du spawn |
@@ -131,8 +140,8 @@ Elles s'achètent auprès du villageois **Améliorations**, se paient en diamant
 | :---: | --- |
 | 1 | x1,5 |
 | 2 | x2 |
-| 3 | x2, plus 1 émeraude par minute |
-| 4 | x3, plus 1 émeraude par minute |
+| 3 | x2, plus 1 diamant par minute |
+| 4 | x3, plus 1 diamant et 1 émeraude par minute |
 
 ## Commandes
 

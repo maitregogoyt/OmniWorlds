@@ -4,14 +4,14 @@ from .shop import DIAMOND, count, take
 
 UPGRADES = {
     "sharpness": ("Épées tranchantes", "iron_sword", (8,), "Tranchant sur les épées de l'équipe"),
-    "protection": ("Armure renforcée", "iron_chestplate", (5, 10, 20, 30), "Protection sur l'armure de l'équipe"),
+    "protection": ("Armure renforcée", "iron_chestplate", (5, 10, 20), "Protection sur l'armure de l'équipe"),
     "haste": ("Mineur rapide", "golden_pickaxe", (4, 6), "Célérité pour l'équipe"),
-    "forge": ("Forge améliorée", "furnace", (4, 8, 12, 16), "Plus de ressources à la forge"),
+    "forge": ("Forge améliorée", "furnace", (4, 8, 12, 16), "Plus de ressources, diamants au niveau 3, émeraudes au niveau 4"),
     "heal": ("Soin de base", "beacon", (3,), "Régénère près de ton île"),
 }
 FORGE_RATES = (1.0, 1.5, 2.0, 2.0, 3.0)
-FORGE_EMERALD_LEVEL = 3
-FORGE_EMERALD_INTERVAL = 60
+FORGE_GEMS = (("minecraft:diamond", 3), ("minecraft:emerald", 4))
+FORGE_GEM_INTERVAL = 60
 HEAL_RADIUS = 12
 ARMOR_SLOTS = ("helmet", "chestplate", "leggings", "boots")
 

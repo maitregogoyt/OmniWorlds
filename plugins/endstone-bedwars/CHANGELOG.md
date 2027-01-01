@@ -1,5 +1,13 @@
 # Nouveautés de BedWars
 
+## 0.11.0
+
+- Le timer au-dessus des générateurs de diamants et d'émeraudes est porté par un bloc flottant, car le jeu cachait l'ancien texte.
+- Les générateurs s'améliorent : diamants niveau 2 à 10 minutes, émeraudes niveau 2 à 15 minutes, les deux au niveau 3 à 20 minutes.
+- Une partie dure 30 minutes maximum, au lieu de 40.
+- Armure renforcée : 3 niveaux maximum.
+- Forge : diamants au niveau 3, émeraudes en plus au niveau 4.
+
 ## 0.10.0
 
 - Les boules de feu ennemies peuvent être renvoyées : tape-les en plein vol, elles partent là où tu regardes.

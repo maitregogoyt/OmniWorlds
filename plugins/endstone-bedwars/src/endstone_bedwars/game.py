@@ -41,16 +41,22 @@ PLAYER_TAG = "bedwars"
 RESPAWN_SECONDS = 5
 COUNTDOWN_SECONDS = 5
 ANIMATE_PACKET = 44
-MATCH_SECONDS = 40 * 60
+MATCH_SECONDS = 30 * 60
 LAST_SECONDS = 2 * 60
 END_DELAY_TICKS = 100
 PROTECTED_RADIUS = 2.5
 HOLOGRAM_HEIGHT = 2.0
+HOLOGRAM_DISTANCE = 40
+HOLOGRAM_PICKUP_DELAY = 1_000_000
 NAME_TAG_PERIOD_TICKS = 10
 RANK_PLUGIN_NAME = "omnirank"
+GENERATOR_BLOCKS = {"diamond": "minecraft:diamond_block", "emerald": "minecraft:emerald_block"}
 GENERATOR_NAMES = {"diamond": "§bDiamant", "emerald": "§aÉmeraude"}
 FORGE = (("minecraft:iron_ingot", 1), ("minecraft:gold_ingot", 6))
-MAP_GENERATORS = {"diamond": ("minecraft:diamond", 30), "emerald": ("minecraft:emerald", 60)}
+# Seconds between two drops, for each generator level.
+MAP_GENERATORS = {"diamond": ("minecraft:diamond", (30, 20, 15)), "emerald": ("minecraft:emerald", (60, 40, 30))}
+# Match time at which the generators reach levels 2 and 3.
+GENERATOR_LEVEL_TIMES = {"diamond": (10 * 60, 20 * 60), "emerald": (15 * 60, 20 * 60)}
 TEAM_NAMES = {"red": "§cRouge", "blue": "§9Bleue", "green": "§aVerte", "yellow": "§eJaune",
               "cyan": "§3Cyan", "white": "§fBlanche", "pink": "§dRose", "gray": "§8Grise"}
 
@@ -67,6 +73,14 @@ class PlayerState:
     arrived: bool = False
     last_attacker: str = ""
     previous_tag: str = ""
+
+
+@dataclass
+class Hologram:
+    kind: str
+    spot: tuple
+    actor_id: int | None = None
+    missing: int = 0
 
 
 @dataclass
@@ -260,34 +274,64 @@ class BedWarsPlugin(Plugin):
                 npc.add_scoreboard_tag("bedwars_upgrade")
                 match.villagers.append((npc.id, (x, y, z, yaw)))
         self.trace("10 holograms")
-        self.spawn_holograms(match, dimension)
+        match.holograms = [Hologram(kind, (x, y + HOLOGRAM_HEIGHT, z))
+                           for kind in MAP_POINTS for x, y, z, *_ in match.arena["points"][kind]]
         self.trace("11 npc effects")
         self.arenas.command(match.arena["dimension"], f"effect @e[tag=bedwars_shop,{area}] slowness 100000 255 true")
         self.trace("12 npcs done")
 
-    def spawn_holograms(self, match, dimension):
-        for kind in MAP_POINTS:
-            for x, y, z, *_ in match.arena["points"][kind]:
-                spot = (x, y + HOLOGRAM_HEIGHT, z, 0.0)
-                holder = dimension.spawn_actor(Location(dimension, *spot[:3]), "minecraft:rabbit")
-                holder.add_scoreboard_tag("bedwars_shop")
-                holder.add_scoreboard_tag("bedwars_holo")
-                holder.is_name_tag_visible = True
-                holder.is_name_tag_always_visible = True
-                match.villagers.append((holder.id, spot))
-                match.holograms.append((holder.id, kind))
-        self.arenas.command(match.arena["dimension"], "effect @e[tag=bedwars_holo] invisibility 100000 0 true", quiet=True)
-        self.update_holograms(match)
+    def generator_level(self, match, kind):
+        """Level of the diamond or emerald generators, from 0 to 2."""
+        return sum(match.elapsed >= start for start in GENERATOR_LEVEL_TIMES[kind])
+
+    def next_drop(self, match, kind):
+        """Seconds before the next drop, 0 when it is now. A new level always starts with a drop."""
+        level = self.generator_level(match, kind)
+        starts = (0, *GENERATOR_LEVEL_TIMES[kind], math.inf)
+        interval = MAP_GENERATORS[kind][1][level]
+        waited = match.elapsed - starts[level]
+        if waited == 0 and level == 0:
+            return interval
+        return min(-waited % interval, starts[level + 1] - match.elapsed)
 
     def update_holograms(self, match):
+        """Show a floating block with a countdown above each generator.
+
+        An invisible mob does not work: the game hides its name too.
+        """
         actors = self.actors()
-        for actor_id, kind in match.holograms:
-            holder = actors.get(actor_id)
+        dimension = self.dimension(match.arena["dimension"])
+        watchers = [player.location for player, _ in self.online(match)]
+        for hologram in match.holograms:
+            holder = actors.get(hologram.actor_id)
             if holder is None:
-                continue
-            interval = MAP_GENERATORS[kind][1]
-            remaining = interval - max(match.elapsed, 0) % interval
-            holder.name_tag = f"{GENERATOR_NAMES[kind]}\n§fdans §e{remaining}s"
+                x, _, z = hologram.spot
+                if not any(math.hypot(loc.x - x, loc.z - z) <= HOLOGRAM_DISTANCE for loc in watchers):
+                    continue
+                # Give a block that was unloaded the time to come back before replacing it.
+                hologram.missing += 1
+                if hologram.actor_id is not None and hologram.missing < 3:
+                    continue
+                holder = dimension.drop_item(Location(dimension, *hologram.spot), ItemStack(GENERATOR_BLOCKS[hologram.kind], 1))
+                holder.pickup_delay = HOLOGRAM_PICKUP_DELAY
+                holder.is_unlimited_lifetime = True
+                holder.add_scoreboard_tag("bedwars_shop")
+                holder.is_name_tag_visible = True
+                holder.is_name_tag_always_visible = True
+                hologram.actor_id = holder.id
+            hologram.missing = 0
+            level = self.generator_level(match, hologram.kind)
+            remaining = self.next_drop(match, hologram.kind)
+            when = f"dans §e{remaining}s" if remaining else "§emaintenant !"
+            holder.name_tag = f"{GENERATOR_NAMES[hologram.kind]} §7niveau {level + 1}\n§f{when}"
+
+    def announce_generators(self, match):
+        kinds = [kind for kind in MAP_POINTS if match.elapsed in GENERATOR_LEVEL_TIMES[kind]]
+        for kind in kinds:
+            self.broadcast(match, f"§fGénérateurs {GENERATOR_NAMES[kind]}§f : §eniveau {self.generator_level(match, kind) + 1}§f !")
+        if kinds:
+            for player, _ in self.online(match):
+                self.sound(player, "random.levelup")
 
     def update_bar(self, match):
         remaining = MATCH_SECONDS - max(match.elapsed, 0)
@@ -300,7 +344,7 @@ class BedWarsPlugin(Plugin):
     def clear_items(self, match):
         """Remove the items left on the ground before the match starts."""
         for actor in self.actors().values():
-            if actor.type == "minecraft:item":
+            if actor.type == "minecraft:item" and "bedwars_shop" not in actor.scoreboard_tags:
                 where = actor.location
                 if self.inside(match, (where.x, where.y, where.z)):
                     actor.remove()
@@ -406,6 +450,7 @@ class BedWarsPlugin(Plugin):
                 continue
             if match.elapsed == 1:
                 self.trace("15 game running")
+            self.announce_generators(match)
             self.generate(match)
             self.update_holograms(match)
             for player, state in self.online(match):
@@ -435,11 +480,13 @@ class BedWarsPlugin(Plugin):
                 while match.forge[key] >= 0.999:
                     match.forge[key] -= 1
                     self.drop(dimension, points["teams"][team]["forge"], item)
-            if forge >= upgrades.FORGE_EMERALD_LEVEL and match.elapsed % upgrades.FORGE_EMERALD_INTERVAL == 0:
-                self.drop(dimension, points["teams"][team]["forge"], "minecraft:emerald")
+            if match.elapsed % upgrades.FORGE_GEM_INTERVAL == 0:
+                for item, needed in upgrades.FORGE_GEMS:
+                    if forge >= needed:
+                        self.drop(dimension, points["teams"][team]["forge"], item)
         for kind in MAP_POINTS:
-            item, interval = MAP_GENERATORS[kind]
-            if match.elapsed % interval == 0:
+            if self.next_drop(match, kind) == 0:
+                item = MAP_GENERATORS[kind][0]
                 for point in points[kind]:
                     self.drop(dimension, point, item)
 
@@ -456,7 +503,11 @@ class BedWarsPlugin(Plugin):
                 villager.teleport(Location(dimension, x, y, z, yaw=yaw))
             elif actor_id not in match.lost:
                 match.lost.add(actor_id)
-                self.logger.warning(f"A shop NPC or hologram of '{match.name}' disappeared near {x:.0f} {y:.0f} {z:.0f}")
+                self.logger.warning(f"A shop NPC of '{match.name}' disappeared near {x:.0f} {y:.0f} {z:.0f}")
+        for hologram in match.holograms:
+            holder = actors.get(hologram.actor_id)
+            if holder is not None:
+                holder.teleport(Location(dimension, *hologram.spot))
 
     def freeze_villagers(self):
         for match in list(self.matches.values()):
@@ -497,7 +548,7 @@ class BedWarsPlugin(Plugin):
 
     def remove_villagers(self, match):
         actors = self.actors()
-        for actor_id, _ in match.villagers:
+        for actor_id in [npc[0] for npc in match.villagers] + [hologram.actor_id for hologram in match.holograms]:
             villager = actors.get(actor_id)
             if villager is not None:
                 villager.remove()
@@ -818,6 +869,6 @@ class BedWarsPlugin(Plugin):
         cancel(event)
         player = event.player
         tags = event.actor.scoreboard_tags
-        if "bedwars_holo" not in tags and self.can_shop(player) is not None:
+        if self.can_shop(player) is not None:
             upgrade = "bedwars_upgrade" in tags
             self.later(1, lambda: self.shop.open(player, upgrade))
