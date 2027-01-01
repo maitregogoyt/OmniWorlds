@@ -4,7 +4,7 @@ Deux équipes, rouge et bleue, s'affrontent de part et d'autre d'un pont. Pour m
 
 | | |
 | --- | --- |
-| Version | 0.2.0 |
+| Version | 0.2.1 |
 | Endstone | API 0.11 |
 | Modes | `duel` (1v1), `duo` (2v2), `trio` (3v3) |
 | Durée | 10 minutes maximum |
@@ -20,7 +20,7 @@ Deux équipes, rouge et bleue, s'affrontent de part et d'autre d'un pont. Pour m
 
 ## Installation
 
-1. Copie `dist/endstone_thebridge-0.2.0-py3-none-any.whl` dans le dossier `plugins/` du serveur.
+1. Télécharge le `.whl` de la dernière release TheBridge sur la [page des releases](https://github.com/maitregogoyt/OmniWorlds/releases), puis mets-le dans le dossier `plugins/` du serveur.
 2. Redémarre le serveur.
 3. Active la conservation de l'inventaire :
 
@@ -32,7 +32,19 @@ Cette règle est importante : à la réapparition, le plugin ne redonne que les 
 
 ### Mise à jour automatique
 
-À chaque démarrage, le plugin regarde s'il y a une version plus récente dans les [releases](https://github.com/maitregogoyt/OmniWorlds/releases). Si oui, il la télécharge, supprime l'ancien `.whl` et l'indique dans la console. **Redémarre le serveur** pour l'installer. Sans connexion à GitHub, le plugin garde sa version et fonctionne normalement.
+À chaque démarrage, le plugin regarde s'il y a une version plus récente dans les [releases](https://github.com/maitregogoyt/OmniWorlds/releases). Si oui, il la télécharge et l'indique dans la console. **Redémarre le serveur** pour l'installer. Sans connexion à GitHub, le plugin garde sa version et fonctionne normalement.
+
+Les versions marquées **Pre-release** sont en test : elles ne s'installent jamais toutes seules. Pour en essayer une, remplace le `.whl` à la main.
+
+#### Revenir à la version précédente
+
+L'ancien `.whl` est gardé dans `plugins/thebridge/previous/`. Toutes les versions restent aussi sur la page des releases.
+
+1. Arrête le serveur.
+2. Crée un fichier vide nommé `no-update` dans `plugins/thebridge/`, sinon la nouvelle version serait téléchargée à nouveau.
+3. Dans `plugins/`, remplace le `.whl` par l'ancien, puis démarre le serveur.
+
+Supprime `no-update` pour réactiver les mises à jour automatiques.
 
 ## Déroulement d'une partie
 

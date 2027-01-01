@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
+# Les anciennes releases ne sont jamais supprimées, et une release ne redevient jamais une pré-release.
 # Tag : <plugin>-v<version>. Notes : section "## <version>" du CHANGELOG.md du plugin.
 set -euo pipefail
 
-existing=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
+existing=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | "\(.tag_name) \(.prerelease)"')
 failed=0
 
 for project in plugins/*/pyproject.toml; do
@@ -11,8 +12,14 @@ for project in plugins/*/pyproject.toml; do
   version=$(python3 -c 'import sys, tomllib; print(tomllib.load(open(sys.argv[1], "rb"))["project"]["version"])' "$project")
   tag="$plugin-v$version"
 
-  if grep -qxF "$tag" <<< "$existing"; then
-    echo "$tag: already released"
+  stable=$(tr -d '[:space:]' < "$dir/STABLE")
+
+  if grep -qxF "$plugin-v$stable true" <<< "$existing"; then
+    gh release edit "$plugin-v$stable" --repo "$GITHUB_REPOSITORY" --prerelease=false
+  fi
+
+  if grep -qE "^${tag//./\\.} " <<< "$existing"; then
+    echo "$tag: already published"
     continue
   fi
 
@@ -29,7 +36,9 @@ for project in plugins/*/pyproject.toml; do
   fi
   [ -n "$notes" ] || notes="Version $version de $plugin."
 
-  gh release create "$tag" "$wheel" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$plugin $version" --notes "$notes"
+  prerelease=true
+  [ "$version" != "$stable" ] || prerelease=false
+  gh release create "$tag" "$wheel" --prerelease="$prerelease" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$plugin $version" --notes "$notes"
 done
 
 exit "$failed"

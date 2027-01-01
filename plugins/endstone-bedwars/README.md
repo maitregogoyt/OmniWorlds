@@ -4,7 +4,7 @@ Huit équipes de trois joueurs, chacune sur son île avec un lit. Tant que le li
 
 | | |
 | --- | --- |
-| Version | 0.8.0 |
+| Version | 0.8.1 |
 | Endstone | API 0.11 |
 | Mode | `trio` (8 équipes de 3) |
 | Joueurs | 2 à 24 |
@@ -21,14 +21,26 @@ Huit équipes de trois joueurs, chacune sur son île avec un lit. Tant que le li
 
 ## Installation
 
-1. Copie `dist/endstone_bedwars-0.8.0-py3-none-any.whl` dans le dossier `plugins/` du serveur.
+1. Télécharge le `.whl` de la dernière release BedWars sur la [page des releases](https://github.com/maitregogoyt/OmniWorlds/releases), puis mets-le dans le dossier `plugins/` du serveur.
 2. Redémarre le serveur.
 
 Le plugin dépend de `bedrock-protocol-packets-ng` 0.0.11, qui sert à afficher la boutique sous forme de coffre. Si le coffre ne peut pas s'ouvrir, la boutique s'affiche sous forme de menu.
 
 ### Mise à jour automatique
 
-À chaque démarrage, le plugin regarde s'il y a une version plus récente dans les [releases](https://github.com/maitregogoyt/OmniWorlds/releases). Si oui, il la télécharge, supprime l'ancien `.whl` et l'indique dans la console. **Redémarre le serveur** pour l'installer. Sans connexion à GitHub, le plugin garde sa version et fonctionne normalement.
+À chaque démarrage, le plugin regarde s'il y a une version plus récente dans les [releases](https://github.com/maitregogoyt/OmniWorlds/releases). Si oui, il la télécharge et l'indique dans la console. **Redémarre le serveur** pour l'installer. Sans connexion à GitHub, le plugin garde sa version et fonctionne normalement.
+
+Les versions marquées **Pre-release** sont en test : elles ne s'installent jamais toutes seules. Pour en essayer une, remplace le `.whl` à la main.
+
+#### Revenir à la version précédente
+
+L'ancien `.whl` est gardé dans `plugins/bedwars/previous/`. Toutes les versions restent aussi sur la page des releases.
+
+1. Arrête le serveur.
+2. Crée un fichier vide nommé `no-update` dans `plugins/bedwars/`, sinon la nouvelle version serait téléchargée à nouveau.
+3. Dans `plugins/`, remplace le `.whl` par l'ancien, puis démarre le serveur.
+
+Supprime `no-update` pour réactiver les mises à jour automatiques.
 
 ## Déroulement d'une partie
 

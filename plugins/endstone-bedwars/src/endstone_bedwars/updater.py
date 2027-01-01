@@ -3,6 +3,7 @@
 Ce fichier est identique dans tous les plugins : le nom du plugin vient du paquet.
 Le dépôt contient plusieurs plugins, donc on cherche les tags "<plugin>-v<version>"
 au lieu de la release "latest", qui peut être celle d'un autre jeu.
+Les pré-releases sont ignorées.
 
 Idée d'origine : l'updater d'Endstone-Quake, par AronPrd (ObiDev Studios).
 """
@@ -19,19 +20,21 @@ REPO = "maitregogoyt/OmniWorlds"
 PACKAGE = __package__
 PLUGIN = PACKAGE[len("endstone_"):]
 TAG_RE = re.compile(rf"{re.escape(PLUGIN)}-v(\d+)\.(\d+)\.(\d+)")
+DISABLED = "no-update"
+PREVIOUS = "previous"
 AQUA = "\033[36m"
 RESET = "\033[0m"
 
 
 def start(plugin):
     """Cherche une mise à jour sans bloquer le serveur. Elle s'applique au redémarrage."""
-    folder = Path(plugin.data_folder).resolve().parent
-    threading.Thread(target=run, args=(folder,), daemon=True).start()
+    data_folder = Path(plugin.data_folder).resolve()
+    threading.Thread(target=run, args=(data_folder,), daemon=True).start()
 
 
-def run(folder):
+def run(data_folder):
     try:
-        say(check(folder, version(PACKAGE)))
+        say(check(data_folder, version(PACKAGE)))
     except Exception as error:
         say(f"Mise à jour impossible : {error}")
 
@@ -55,7 +58,22 @@ def newest(releases):
     return max(found, key=lambda entry: entry[0], default=None)
 
 
-def check(folder, current):
+def keep_previous(backup, wheels):
+    """Garde seulement la version remplacée, hors de plugins/ pour qu'Endstone ne la charge pas."""
+    if not wheels:
+        return
+    backup.mkdir(parents=True, exist_ok=True)
+    for older in backup.glob(f"{PACKAGE}-*.whl"):
+        older.unlink()
+    for wheel in wheels:
+        os.replace(wheel, backup / wheel.name)
+
+
+def check(data_folder, current):
+    if (data_folder / DISABLED).exists():
+        return f"Mise à jour automatique désactivée (v{current})"
+
+    folder = data_folder.parent
     releases = json.loads(fetch(f"https://api.github.com/repos/{REPO}/releases?per_page=100", 15))
     latest = newest(releases)
     if latest is None or latest[0] <= tuple(int(part) for part in current.split(".")):
@@ -77,7 +95,5 @@ def check(folder, current):
     temporary = folder / f"{name}.download"
     temporary.write_bytes(data)
     os.replace(temporary, target)
-    for old in folder.glob(f"{PACKAGE}-*.whl"):
-        if old != target:
-            old.unlink()
+    keep_previous(data_folder / PREVIOUS, [old for old in folder.glob(f"{PACKAGE}-*.whl") if old != target])
     return f"v{new} téléchargée (v{current} actuellement) : redémarre le serveur"

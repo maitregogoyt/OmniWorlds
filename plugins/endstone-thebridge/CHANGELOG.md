@@ -1,5 +1,10 @@
 # Nouveautés de TheBridge
 
+## 0.2.1
+
+- La mise à jour automatique garde la version précédente dans `plugins/thebridge/previous/`.
+- Un fichier `no-update` dans `plugins/thebridge/` désactive la mise à jour automatique, pour pouvoir revenir en arrière.
+
 ## 0.2.0
 
 - Mise à jour automatique : au démarrage, le plugin télécharge la dernière version depuis GitHub. Elle s'installe au redémarrage suivant.

@@ -4,7 +4,7 @@ Deux équipes de cinq s'affrontent à coups de moutons explosifs, aveuglants ou 
 
 | | |
 | --- | --- |
-| Version | 2.2.0 |
+| Version | 2.2.1 |
 | Endstone | API 0.11 |
 | Mode | `classic` (2 équipes de 5) |
 | Joueurs | 2 à 10 |
@@ -22,14 +22,26 @@ Deux équipes de cinq s'affrontent à coups de moutons explosifs, aveuglants ou 
 
 ## Installation
 
-1. Copie `dist/endstone_sheepwars-2.2.0-py3-none-any.whl` dans le dossier `plugins/` du serveur.
+1. Télécharge le `.whl` de la dernière release SheepWars sur la [page des releases](https://github.com/maitregogoyt/OmniWorlds/releases), puis mets-le dans le dossier `plugins/` du serveur.
 2. Redémarre le serveur.
 
 Les moutons personnalisés (`omniworlds:boom_sheep`, `omniworlds:boom_sheep_item`, etc.) viennent d'un addon qui n'est pas dans ce dépôt. Sans lui, le plugin fonctionne quand même : il utilise des moutons normaux et de la laine de couleur.
 
 ### Mise à jour automatique
 
-À chaque démarrage, le plugin regarde s'il y a une version plus récente dans les [releases](https://github.com/maitregogoyt/OmniWorlds/releases). Si oui, il la télécharge, supprime l'ancien `.whl` et l'indique dans la console. **Redémarre le serveur** pour l'installer. Sans connexion à GitHub, le plugin garde sa version et fonctionne normalement.
+À chaque démarrage, le plugin regarde s'il y a une version plus récente dans les [releases](https://github.com/maitregogoyt/OmniWorlds/releases). Si oui, il la télécharge et l'indique dans la console. **Redémarre le serveur** pour l'installer. Sans connexion à GitHub, le plugin garde sa version et fonctionne normalement.
+
+Les versions marquées **Pre-release** sont en test : elles ne s'installent jamais toutes seules. Pour en essayer une, remplace le `.whl` à la main.
+
+#### Revenir à la version précédente
+
+L'ancien `.whl` est gardé dans `plugins/sheepwars/previous/`. Toutes les versions restent aussi sur la page des releases.
+
+1. Arrête le serveur.
+2. Crée un fichier vide nommé `no-update` dans `plugins/sheepwars/`, sinon la nouvelle version serait téléchargée à nouveau.
+3. Dans `plugins/`, remplace le `.whl` par l'ancien, puis démarre le serveur.
+
+Supprime `no-update` pour réactiver les mises à jour automatiques.
 
 ## Déroulement d'une partie
 

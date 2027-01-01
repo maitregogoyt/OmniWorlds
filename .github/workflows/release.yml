@@ -1,6 +1,7 @@
 name: Releases
 
-# Crée une release pour chaque plugin dont la version (pyproject.toml) n'en a pas encore.
+# Nouvelle version dans pyproject.toml : crée une pré-release, ignorée par la mise à jour automatique.
+# Même version écrite dans STABLE : la pré-release devient une release, et les serveurs se mettent à jour.
 on:
   push:
     branches: [main]

@@ -1,5 +1,10 @@
 # Nouveautés de SheepWars
 
+## 2.2.1
+
+- La mise à jour automatique garde la version précédente dans `plugins/sheepwars/previous/`.
+- Un fichier `no-update` dans `plugins/sheepwars/` désactive la mise à jour automatique, pour pouvoir revenir en arrière.
+
 ## 2.2.0
 
 - Mise à jour automatique : au démarrage, le plugin télécharge la dernière version depuis GitHub. Elle s'installe au redémarrage suivant.
