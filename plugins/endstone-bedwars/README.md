@@ -4,7 +4,7 @@ Huit équipes de trois joueurs, chacune sur son île avec un lit. Tant que le li
 
 | | |
 | --- | --- |
-| Version | 0.11.0 |
+| Version | 0.11.1 |
 | Endstone | API 0.11 |
 | Mode | `trio` (8 équipes de 3) |
 | Joueurs | 2 à 24 |

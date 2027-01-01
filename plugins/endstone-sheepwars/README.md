@@ -4,7 +4,7 @@ Deux équipes de cinq s'affrontent à coups de moutons explosifs, aveuglants ou 
 
 | | |
 | --- | --- |
-| Version | 2.3.1 |
+| Version | 2.3.2 |
 | Endstone | API 0.11 |
 | Mode | `classic` (2 équipes de 5) |
 | Joueurs | 2 à 10 |

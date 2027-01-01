@@ -1,5 +1,9 @@
 # Nouveautés de SheepWars
 
+## 2.3.2
+
+- Corrige la mise à jour automatique, qui échouait avec « rate limit exceeded » chez certains hébergeurs.
+
 ## 2.3.1
 
 - À la fin d'une partie, les joueurs quittent automatiquement la file d'attente (`/leave`).

@@ -1,14 +1,13 @@
 """Mise à jour automatique depuis les releases GitHub d'OmniWorlds.
 
 Ce fichier est identique dans tous les plugins : le nom du plugin vient du paquet.
-Le dépôt contient plusieurs plugins, donc on cherche les tags "<plugin>-v<version>"
-au lieu de la release "latest", qui peut être celle d'un autre jeu.
-Les pré-releases sont ignorées.
+Le fichier STABLE du plugin, sur GitHub, donne la dernière version validée et l'empreinte
+de son .whl. Les pré-releases n'y sont pas. On évite l'API de GitHub : elle est limitée à
+60 demandes par heure et par adresse IP, souvent partagée chez les hébergeurs.
 
 Idée d'origine : l'updater d'Endstone-Quake, par AronPrd (ObiDev Studios).
 """
 import hashlib
-import json
 import os
 import re
 import threading
@@ -19,7 +18,7 @@ from pathlib import Path
 REPO = "maitregogoyt/OmniWorlds"
 PACKAGE = __package__
 PLUGIN = PACKAGE[len("endstone_"):]
-TAG_RE = re.compile(rf"{re.escape(PLUGIN)}-v(\d+)\.(\d+)\.(\d+)")
+STABLE_RE = re.compile(r"(\d+\.\d+\.\d+) ([0-9a-f]{64})")
 DISABLED = "no-update"
 PREVIOUS = "previous"
 AQUA = "\033[36m"
@@ -49,13 +48,8 @@ def fetch(url, timeout):
         return response.read()
 
 
-def newest(releases):
-    found = []
-    for release in releases:
-        match = TAG_RE.fullmatch(release["tag_name"])
-        if match and not release["draft"] and not release["prerelease"]:
-            found.append((tuple(int(part) for part in match.groups()), release))
-    return max(found, key=lambda entry: entry[0], default=None)
+def numbers(text):
+    return tuple(int(part) for part in text.split("."))
 
 
 def keep_previous(backup, wheels):
@@ -74,22 +68,21 @@ def check(data_folder, current):
         return f"Mise à jour automatique désactivée (v{current})"
 
     folder = data_folder.parent
-    releases = json.loads(fetch(f"https://api.github.com/repos/{REPO}/releases?per_page=100", 15))
-    latest = newest(releases)
-    if latest is None or latest[0] <= tuple(int(part) for part in current.split(".")):
+    stable = fetch(f"https://raw.githubusercontent.com/{REPO}/main/plugins/endstone-{PLUGIN}/STABLE", 15).decode()
+    match = STABLE_RE.fullmatch(stable.strip())
+    if match is None:
+        return "Mise à jour impossible : version stable illisible"
+    new, digest = match.groups()
+    if numbers(new) <= numbers(current):
         return f"À jour (v{current})"
 
-    new = ".".join(str(part) for part in latest[0])
     name = f"{PACKAGE}-{new}-py3-none-any.whl"
     target = folder / name
     if target.exists():
         return f"La v{new} est déjà téléchargée : redémarre le serveur"
-    asset = next((a for a in latest[1]["assets"] if a["name"] == name), None)
-    if asset is None:
-        return f"La v{new} existe, mais son fichier .whl est introuvable"
 
-    data = fetch(asset["browser_download_url"], 60)
-    if asset.get("digest") != f"sha256:{hashlib.sha256(data).hexdigest()}":
+    data = fetch(f"https://github.com/{REPO}/releases/download/{PLUGIN}-v{new}/{name}", 60)
+    if hashlib.sha256(data).hexdigest() != digest:
         return f"Le fichier de la v{new} est abîmé, il n'a pas été installé"
 
     temporary = folder / f"{name}.download"

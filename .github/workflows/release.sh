@@ -12,7 +12,7 @@ for project in plugins/*/pyproject.toml; do
   version=$(python3 -c 'import sys, tomllib; print(tomllib.load(open(sys.argv[1], "rb"))["project"]["version"])' "$project")
   tag="$plugin-v$version"
 
-  stable=$(tr -d '[:space:]' < "$dir/STABLE")
+  read -r stable _ < "$dir/STABLE"  # "<version> <sha256 du .whl>", lu aussi par la mise à jour automatique
 
   if grep -qxF "$plugin-v$stable true" <<< "$existing"; then
     gh release edit "$plugin-v$stable" --repo "$GITHUB_REPOSITORY" --prerelease=false

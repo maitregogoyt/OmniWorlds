@@ -1,5 +1,9 @@
 # Nouveautés de TheBridge
 
+## 0.3.3
+
+- Corrige la mise à jour automatique, qui échouait avec « rate limit exceeded » chez certains hébergeurs.
+
 ## 0.3.2
 
 - À la fin d'une partie, les joueurs quittent automatiquement la file d'attente (`/leave`).

@@ -1,5 +1,9 @@
 # Nouveautés de BedWars
 
+## 0.11.1
+
+- Corrige la mise à jour automatique, qui échouait avec « rate limit exceeded » chez certains hébergeurs.
+
 ## 0.11.0
 
 - Le timer au-dessus des générateurs de diamants et d'émeraudes est porté par un bloc flottant, car le jeu cachait l'ancien texte.
