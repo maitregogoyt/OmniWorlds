@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "endstone-sheepwars"
-version = "2.2.1"
+version = "2.3.0"
 description = "SheepWars minigame (2 teams of 5) for Endstone Bedrock servers"
 requires-python = ">=3.9"
 dependencies = [

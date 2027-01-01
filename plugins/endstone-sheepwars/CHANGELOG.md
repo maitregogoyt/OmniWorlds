@@ -1,5 +1,9 @@
 # Nouveautés de SheepWars
 
+## 2.3.0
+
+- Les joueurs sont bloqués sur leur spawn pendant le décompte.
+
 ## 2.2.1
 
 - La mise à jour automatique garde la version précédente dans `plugins/sheepwars/previous/`.

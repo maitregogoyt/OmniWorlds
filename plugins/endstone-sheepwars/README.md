@@ -4,7 +4,7 @@ Deux équipes de cinq s'affrontent à coups de moutons explosifs, aveuglants ou 
 
 | | |
 | --- | --- |
-| Version | 2.2.1 |
+| Version | 2.3.0 |
 | Endstone | API 0.11 |
 | Mode | `classic` (2 équipes de 5) |
 | Joueurs | 2 à 10 |
@@ -45,7 +45,7 @@ Supprime `no-update` pour réactiver les mises à jour automatiques.
 
 ## Déroulement d'une partie
 
-1. Les joueurs sont téléportés à leur spawn et un décompte de 5 secondes commence.
+1. Les joueurs sont téléportés à leur spawn et restent bloqués pendant un décompte de 5 secondes.
 2. Chacun reçoit un mouton et une flèche **toutes les 15 secondes**. Le premier est toujours un BoomSheep, les suivants sont tirés au hasard.
 3. Un joueur mort ou tombé dans le vide est éliminé et devient spectateur.
 4. Pendant les 2 dernières minutes, c'est la **mort subite** : les moutons arrivent toutes les 7 secondes.

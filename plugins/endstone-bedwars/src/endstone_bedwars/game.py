@@ -2,6 +2,7 @@ import math
 from dataclasses import dataclass, field
 
 from endstone import GameMode, Player
+from endstone.boss import BarColor, BarStyle
 from endstone.command import Command, CommandSender
 from endstone.event import (
     ActorDamageEvent,
@@ -38,6 +39,7 @@ PLAYER_TAG = "bedwars"
 RESPAWN_SECONDS = 5
 COUNTDOWN_SECONDS = 5
 MATCH_SECONDS = 40 * 60
+LAST_SECONDS = 2 * 60
 END_DELAY_TICKS = 100
 PROTECTED_RADIUS = 2.5
 HOLOGRAM_HEIGHT = 2.0
@@ -80,6 +82,7 @@ class Match:
     areas: list = field(default_factory=list)
     elapsed: int = -COUNTDOWN_SECONDS
     ended: bool = False
+    bar: object = None
 
 
 def cancel(event):
@@ -129,6 +132,7 @@ class BedWarsPlugin(Plugin):
             self.remove_villagers(match)
             for name in list(match.players):
                 self.release(name)
+            match.bar.remove_all()
 
     def restore_dirty_arenas(self):
         for name, arena in self.arenas.all().items():
@@ -199,6 +203,8 @@ class BedWarsPlugin(Plugin):
         self.arenas.save()
         self.trace("1 ticking areas")
         match.areas = self.arenas.open_areas(f"bwgame_{name}", arena["origin"], arena["size"], arena["dimension"])
+        match.bar = self.server.create_boss_bar("", BarColor.YELLOW, BarStyle.SOLID)
+        self.update_bar(match)
         full = len(players) == MODES[arena["mode"]] * len(TEAMS)
         for index, player in enumerate(players):
             team = TEAMS[index // MODES[arena["mode"]] if full else index % len(TEAMS)]
@@ -207,6 +213,7 @@ class BedWarsPlugin(Plugin):
             self.states[player.name] = state
             match.beds.add(team)
             player.add_scoreboard_tag(PLAYER_TAG)
+            match.bar.add_player(player)
             self.trace(f"2 rank {player.name}")
             self.rank_call("suspend_rank_display", player.name)
             self.trace(f"3 ender chest {player.name}")
@@ -278,6 +285,22 @@ class BedWarsPlugin(Plugin):
             interval = MAP_GENERATORS[kind][1]
             remaining = interval - max(match.elapsed, 0) % interval
             holder.name_tag = f"{GENERATOR_NAMES[kind]}\n§fdans §e{remaining}s"
+
+    def update_bar(self, match):
+        remaining = MATCH_SECONDS - max(match.elapsed, 0)
+        minutes, seconds = divmod(remaining, 60)
+        last = remaining <= LAST_SECONDS
+        match.bar.title = f"{'§c' if last else '§f'}{minutes:02d}:{seconds:02d}"
+        match.bar.color = BarColor.RED if last else BarColor.YELLOW
+        match.bar.progress = remaining / MATCH_SECONDS
+
+    def clear_items(self, match):
+        """Remove the items left on the ground before the match starts."""
+        for actor in self.actors().values():
+            if actor.type == "minecraft:item":
+                where = actor.location
+                if self.inside(match, (where.x, where.y, where.z)):
+                    actor.remove()
 
     def update_name_tags(self):
         for match in list(self.matches.values()):
@@ -370,7 +393,9 @@ class BedWarsPlugin(Plugin):
             if match.ended:
                 continue
             match.elapsed += 1
+            self.update_bar(match)
             if match.elapsed <= 0:
+                self.clear_items(match)
                 text = "§aGO !" if match.elapsed == 0 else f"§e{-match.elapsed}"
                 for player, _ in self.online(match):
                     player.send_title(text, "", 0, 20, 5)
@@ -454,6 +479,7 @@ class BedWarsPlugin(Plugin):
     def cleanup(self, match):
         for name in list(match.players):
             self.release(name)
+        match.bar.remove_all()
         self.remove_villagers(match)
         arena = match.arena
         o, s = arena["origin"], arena["size"]
@@ -490,6 +516,7 @@ class BedWarsPlugin(Plugin):
         state.match.players.pop(name, None)
         player = self.server.get_player(name)
         if player is not None:
+            state.match.bar.remove_player(player)
             self.ender_chests.restore(player)
         if player is not None and not player.is_dead:
             if state.match.upgrades.get(state.team, {}).get("haste"):
@@ -672,21 +699,28 @@ class BedWarsPlugin(Plugin):
             event.block_list = blocks
             return
 
+    def freeze(self, event, match):
+        """Hold players in place during the countdown. They can still look around."""
+        old, new = event.from_location, event.to_location
+        old, new = (old.x, old.y, old.z), (new.x, new.y, new.z)
+        if self.inside(match, old) and math.dist(old, new) > 0.01:
+            cancel(event)
+
     @event_handler
     def on_player_move(self, event: PlayerMoveEvent):
         player = event.player
         state = self.states.get(player.name)
         if state is None or not state.alive or state.match.ended:
             return
+        if state.match.elapsed < 0:
+            self.freeze(event, state.match)
+            return
         to = event.to_location
         if not state.arrived:
             # Until the client has handled the teleport, it still reports its old position.
             state.arrived = self.inside(state.match, (to.x, to.y, to.z))
         elif to.y < state.match.arena["origin"][1]:
-            if state.match.elapsed < 0:
-                self.to_spawn(player, state)
-            else:
-                self.die(player, state)
+            self.die(player, state)
 
     @event_handler
     def on_player_death(self, event: PlayerDeathEvent):
@@ -731,6 +765,7 @@ class BedWarsPlugin(Plugin):
         self.shop.menus.pop(player.name, None)
         self.states.pop(player.name)
         match.players.pop(player.name, None)
+        match.bar.remove_player(player)
         self.rank_call("restore_rank_display", player.name)
         self.broadcast(match, f"§f{player.name} §7a quitté la partie.")
         self.check_winner(match)
@@ -744,7 +779,7 @@ class BedWarsPlugin(Plugin):
     @event_handler
     def on_pickup(self, event: PlayerPickupItemEvent):
         state = self.states.get(event.player.name)
-        if state is not None and not state.alive:
+        if state is not None and (not state.alive or state.match.elapsed < 0):
             cancel(event)
 
     @event_handler

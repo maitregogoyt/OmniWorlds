@@ -1,5 +1,9 @@
 # Nouveautés de TheBridge
 
+## 0.3.0
+
+- Une barre en haut de l'écran affiche le score des deux équipes et le temps restant.
+
 ## 0.2.1
 
 - La mise à jour automatique garde la version précédente dans `plugins/thebridge/previous/`.

@@ -4,6 +4,7 @@ import json
 import math
 import time
 
+from endstone.boss import BarColor, BarStyle
 from endstone.command import Command, CommandSender, CommandSenderWrapper
 from endstone.event import (
     event_handler,
@@ -92,6 +93,7 @@ GOAL_SOUND = "note.bell"
 
 MATCH_DURATION_SECONDS = 600
 TIME_REMINDER_INTERVAL_SECONDS = 120
+LAST_SECONDS = 120
 
 NAME_TAG_UPDATE_PERIOD_TICKS = 10
 
@@ -163,6 +165,7 @@ class BridgeMatch:
     zone_preloaded: bool = False
     reco_watch_until: Dict[str, float] = field(default_factory=dict)
     reco_recovery_task: Optional[object] = None
+    bar: Optional[object] = None
 
 
 
@@ -652,6 +655,8 @@ class BridgePlugin(Plugin):
 
         # Remettre le joueur au spawn, ou le faire à sa prochaine connexion.
         online = self.server.get_player(player)
+        if online is not None:
+            match.bar.remove_player(online)
         if online is None:
             self.mark_pending_inventory_reset(player)
         else:
@@ -1027,6 +1032,8 @@ class BridgePlugin(Plugin):
 
         self.reset_players_to_team_spawns(lobby_name, set_spawnpoint=True)
         self.freeze_match(lobby_name, 3)
+        match.bar = self.server.create_boss_bar("", BarColor.BLUE, BarStyle.SOLID)
+        self.update_bar(match)
         self.start_match_timer(lobby_name)
         self.start_name_tag_updates(lobby_name)
         return True
@@ -1132,9 +1139,28 @@ class BridgePlugin(Plugin):
             self.restore_player_rank(name)
             PENDING_RESPAWN_TEAM.pop(name, None)
 
+        match.bar.remove_all()
         match.reco_watch_until.clear()
         self.active_matches.pop(match.lobby_name, None)
         self.save_active_matches_state()
+
+    def update_bar(self, match: BridgeMatch):
+        elapsed = round(time.monotonic() - match.start_time)
+        remaining = max(0, MATCH_DURATION_SECONDS - elapsed)
+        minutes, seconds = divmod(remaining, 60)
+        last = remaining <= LAST_SECONDS
+        match.bar.title = (
+            f"\u00a7c\u00a7lROUGE {match.red_score} \u00a7r\u00a78| {'§c' if last else '§f'}{minutes:02d}:{seconds:02d} "
+            f"\u00a78| \u00a79\u00a7l{match.blue_score} BLEU"
+        )
+        match.bar.color = BarColor.RED if last else BarColor.BLUE
+        match.bar.progress = remaining / MATCH_DURATION_SECONDS
+
+        # Ajoute les joueurs au début, puis ceux qui se reconnectent.
+        shown = {player.name for player in match.bar.players}
+        for player in self.get_match_players(match.lobby_name):
+            if player.name not in shown:
+                match.bar.add_player(player)
 
     def start_match_timer(self, lobby_name: str):
         match = self.active_matches.get(lobby_name)
@@ -1159,6 +1185,7 @@ class BridgePlugin(Plugin):
         if match is None or match.ended:
             return
 
+        self.update_bar(match)
         elapsed = round(time.monotonic() - match.start_time)
         remaining = MATCH_DURATION_SECONDS - elapsed
 
@@ -1275,6 +1302,7 @@ class BridgePlugin(Plugin):
             match.blue_score += 1
             team_name = "Blue"
 
+        self.update_bar(match)
         self.send_match_message(
             lobby_name,
             f"\u00a76GOAL! \u00a7e{scorer_name} \u00a77scores for team \u00a7f{team_name} "
@@ -1478,6 +1506,8 @@ class BridgePlugin(Plugin):
         match = self.active_matches.get(lobby_name)
         if match is None or match.ended:
             return
+
+        match.bar.remove_player(event.player)
 
         if match.mode in {"Duo", "Trio"}:
             match.disconnected_players[player_name] = time.monotonic()

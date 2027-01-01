@@ -1,5 +1,11 @@
 # Nouveautés de BedWars
 
+## 0.9.0
+
+- Les objets restés au sol sont supprimés pendant le décompte. Le fer et l'or ne tombent qu'après le « GO ! ».
+- Les joueurs sont bloqués sur leur spawn pendant le décompte.
+- Une barre en haut de l'écran affiche le temps restant.
+
 ## 0.8.1
 
 - La mise à jour automatique garde la version précédente dans `plugins/bedwars/previous/`.

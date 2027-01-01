@@ -4,7 +4,7 @@ Huit équipes de trois joueurs, chacune sur son île avec un lit. Tant que le li
 
 | | |
 | --- | --- |
-| Version | 0.8.1 |
+| Version | 0.9.0 |
 | Endstone | API 0.11 |
 | Mode | `trio` (8 équipes de 3) |
 | Joueurs | 2 à 24 |
@@ -44,17 +44,19 @@ Supprime `no-update` pour réactiver les mises à jour automatiques.
 
 ## Déroulement d'une partie
 
-1. Les joueurs sont téléportés sur leur île avec une épée en bois et une armure en cuir. Un décompte de 5 secondes commence.
-2. La forge de l'île produit du fer et de l'or. Les générateurs de la map produisent des diamants et des émeraudes.
+1. Les joueurs sont téléportés sur leur île avec une épée en bois et une armure en cuir. Ils sont bloqués sur place pendant le décompte.
+2. Au « GO ! », la forge de l'île produit du fer et de l'or. Les générateurs de la map produisent des diamants et des émeraudes.
 3. Les joueurs achètent des blocs et de l'équipement, puis vont détruire les lits adverses.
 4. Quand il ne reste qu'une équipe, elle gagne. Les joueurs reviennent au lobby et l'arène se remet à neuf.
+
+La barre en haut de l'écran montre le temps restant. Elle devient rouge pour les 2 dernières minutes.
 
 ### Mort et réapparition
 
 - **Lit debout** : réapparition après environ 5 secondes.
 - **Lit détruit** : la mort est définitive, le joueur devient spectateur.
 - On garde son armure achetée et ses cisailles. Les autres objets sont perdus.
-- Tomber sous l'arène compte comme une mort. Pendant le décompte, le joueur est simplement ramené à son spawn.
+- Tomber sous l'arène compte comme une mort.
 - Quitter la partie est définitif : on ne peut pas y revenir.
 
 ### Ressources

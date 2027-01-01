@@ -616,14 +616,26 @@ class SheepWarsPlugin(Plugin):
         if player is not None and name in self.states:
             take_one(player, item_type)
 
+    def freeze(self, event, match):
+        """Hold players in place during the countdown. They can still look around."""
+        old, new = event.from_location, event.to_location
+        old, new = (old.x, old.y, old.z), (new.x, new.y, new.z)
+        if self.inside(match, old) and math.dist(old, new) > 0.01:
+            cancel(event)
+
     @event_handler
     def on_player_move(self, event: PlayerMoveEvent):
         player = event.player
         state = self.states.get(player.name)
-        if state is None or not state.alive or event.to_location.y >= state.match.arena["origin"][1]:
+        if state is None or not state.alive:
             return
-        if state.match.ended or state.match.elapsed < 0:
-            x, y, z, yaw = self.spawn_point(state) if state.match.elapsed < 0 else (state.match.arena["points"]["spectator"] or [self.spawn_point(state)])[0]
+        if state.match.elapsed < 0 and not state.match.ended:
+            self.freeze(event, state.match)
+            return
+        if event.to_location.y >= state.match.arena["origin"][1]:
+            return
+        if state.match.ended:
+            x, y, z, yaw = (state.match.arena["points"]["spectator"] or [self.spawn_point(state)])[0]
             player.teleport(Location(self.dimension(state.match.arena["dimension"]), x, y, z, yaw=yaw))
             return
         self.die(player, state, "est tombé dans le vide")
