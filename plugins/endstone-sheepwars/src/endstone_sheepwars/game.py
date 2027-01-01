@@ -39,6 +39,7 @@ LOBBY_COORDS = (-24.52, 37.00, 85.61)
 LOBBY_TAG = "SheepWarsLobby01"
 MATCHMAKING_PLUGIN_NAME = "matchmaking"
 MATCHMAKING_END_CALLBACK = "handle_sheepwars_match_end"
+MATCHMAKING_LEAVE_COMMAND = "leave"
 PLAYER_TAG = "sheepwars"
 COUNTDOWN_SECONDS = 5
 MATCH_SECONDS = 10 * 60
@@ -461,7 +462,8 @@ class SheepWarsPlugin(Plugin):
     def cleanup(self, match):
         if self.matches.get(match.name) is not match:
             return
-        for name in list(match.players):
+        names = list(match.players)
+        for name in names:
             self.release(name)
         if match.bar is not None:
             match.bar.remove_all()
@@ -469,6 +471,20 @@ class SheepWarsPlugin(Plugin):
         self.arenas.close_areas(match.areas, match.arena["dimension"])
         self.arenas.restore(match.name)
         self.notify_matchmaking(match.name)
+        self.leave_queue(names)
+
+    def leave_queue(self, names):
+        """Run the matchmaking plugin's /leave for the players of a finished match."""
+        if self.server.plugin_manager.get_plugin(MATCHMAKING_PLUGIN_NAME) is None:
+            return
+        for name in names:
+            player = self.server.get_player(name)
+            if player is None or name in self.states:
+                continue
+            try:
+                player.perform_command(MATCHMAKING_LEAVE_COMMAND)
+            except Exception as error:
+                self.logger.warning(f"Could not remove {name} from the queue: {error}")
 
     def notify_matchmaking(self, name):
         matchmaking = self.server.plugin_manager.get_plugin(MATCHMAKING_PLUGIN_NAME)

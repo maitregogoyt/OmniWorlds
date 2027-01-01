@@ -35,6 +35,7 @@ LOBBY_WORLD = "Overworld"
 LOBBY_COORDS = (-24.52, 37.00, 85.61)
 MATCHMAKING_PLUGIN_NAME = "matchmaking"
 MATCHMAKING_END_CALLBACK = "handle_bedwars_match_end"
+MATCHMAKING_LEAVE_COMMAND = "leave"
 PLAYER_TAG = "bedwars"
 RESPAWN_SECONDS = 5
 COUNTDOWN_SECONDS = 5
@@ -477,7 +478,8 @@ class BedWarsPlugin(Plugin):
         self.later(END_DELAY_TICKS, lambda: self.cleanup(match))
 
     def cleanup(self, match):
-        for name in list(match.players):
+        names = list(match.players)
+        for name in names:
             self.release(name)
         match.bar.remove_all()
         self.remove_villagers(match)
@@ -489,6 +491,7 @@ class BedWarsPlugin(Plugin):
         self.arenas.close_areas(match.areas, arena["dimension"])
         self.arenas.restore(match.name)
         self.notify_matchmaking(match.name)
+        self.leave_queue(names)
 
     def remove_villagers(self, match):
         actors = self.actors()
@@ -498,6 +501,19 @@ class BedWarsPlugin(Plugin):
                 villager.remove()
         match.villagers.clear()
         match.holograms.clear()
+
+    def leave_queue(self, names):
+        """Run the matchmaking plugin's /leave for the players of a finished match."""
+        if self.server.plugin_manager.get_plugin(MATCHMAKING_PLUGIN_NAME) is None:
+            return
+        for name in names:
+            player = self.server.get_player(name)
+            if player is None or name in self.states:
+                continue
+            try:
+                player.perform_command(MATCHMAKING_LEAVE_COMMAND)
+            except Exception as error:
+                self.logger.warning(f"Could not remove {name} from the queue: {error}")
 
     def notify_matchmaking(self, name):
         matchmaking = self.server.plugin_manager.get_plugin(MATCHMAKING_PLUGIN_NAME)

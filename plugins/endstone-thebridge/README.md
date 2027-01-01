@@ -4,7 +4,7 @@ Deux équipes, rouge et bleue, s'affrontent de part et d'autre d'un pont. Pour m
 
 | | |
 | --- | --- |
-| Version | 0.3.1 |
+| Version | 0.3.2 |
 | Endstone | API 0.11 |
 | Modes | `duel` (1v1), `duo` (2v2), `trio` (3v3) |
 | Durée | 10 minutes maximum |
@@ -186,7 +186,7 @@ Ce plugin n'a **pas de commande pour lancer une partie**. C'est un plugin nommé
 
 Il faut le nombre exact de joueurs : 2, 4 ou 6 selon le mode. Ils sont répartis en alternance : rouge, bleu, rouge, bleu...
 
-À la fin, le plugin appelle `handle_bridge_match_end(arène)` sur `matchmaking`. Si un plugin `omnirank` est présent, l'affichage des rangs est suspendu pendant la partie.
+À la fin, le plugin appelle `handle_bridge_match_end(arène)` sur `matchmaking`. Il exécute ensuite `/leave` pour chaque joueur de la partie, pour le sortir de la file d'attente. Si un plugin `omnirank` est présent, l'affichage des rangs est suspendu pendant la partie.
 
 ## Réglages et fichiers
 

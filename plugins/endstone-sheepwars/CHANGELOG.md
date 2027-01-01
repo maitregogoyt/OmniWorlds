@@ -1,5 +1,9 @@
 # Nouveautés de SheepWars
 
+## 2.3.1
+
+- À la fin d'une partie, les joueurs quittent automatiquement la file d'attente (`/leave`).
+
 ## 2.3.0
 
 - Les joueurs sont bloqués sur leur spawn pendant le décompte.

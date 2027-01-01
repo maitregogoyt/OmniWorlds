@@ -1,5 +1,9 @@
 # Nouveautés de BedWars
 
+## 0.9.1
+
+- À la fin d'une partie, les joueurs quittent automatiquement la file d'attente (`/leave`).
+
 ## 0.9.0
 
 - Les objets restés au sol sont supprimés pendant le décompte. Le fer et l'or ne tombent qu'après le « GO ! ».

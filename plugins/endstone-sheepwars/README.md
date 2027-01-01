@@ -4,7 +4,7 @@ Deux équipes de cinq s'affrontent à coups de moutons explosifs, aveuglants ou 
 
 | | |
 | --- | --- |
-| Version | 2.3.0 |
+| Version | 2.3.1 |
 | Endstone | API 0.11 |
 | Mode | `classic` (2 équipes de 5) |
 | Joueurs | 2 à 10 |
@@ -222,7 +222,7 @@ Un plugin nommé `matchmaking`, qui n'est pas dans ce dépôt, peut aussi gérer
 | `mm_start_game(joueurs, arène)` | Lance la partie, renvoie `True` si c'est réussi |
 | `mm_remove_player(joueur)` | Retire un joueur de sa partie |
 
-À la fin, le plugin appelle `handle_sheepwars_match_end(arène)` sur `matchmaking`.
+À la fin, le plugin appelle `handle_sheepwars_match_end(arène)` sur `matchmaking`. Il exécute ensuite `/leave` pour chaque joueur de la partie, pour le sortir de la file d'attente.
 
 ## Réglages et fichiers
 

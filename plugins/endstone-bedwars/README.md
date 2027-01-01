@@ -4,7 +4,7 @@ Huit équipes de trois joueurs, chacune sur son île avec un lit. Tant que le li
 
 | | |
 | --- | --- |
-| Version | 0.9.0 |
+| Version | 0.9.1 |
 | Endstone | API 0.11 |
 | Mode | `trio` (8 équipes de 3) |
 | Joueurs | 2 à 24 |
@@ -255,7 +255,7 @@ Ce plugin n'a **pas de commande pour lancer une partie**. C'est un plugin nommé
 
 Avec 24 joueurs, les équipes sont remplies trois par trois dans l'ordre de la liste. Avec moins de joueurs, ils sont répartis un par un sur les équipes.
 
-À la fin, le plugin appelle `handle_bedwars_match_end(arène)` sur `matchmaking`. Si un plugin `omnirank` est présent, l'affichage des rangs est suspendu pendant la partie.
+À la fin, le plugin appelle `handle_bedwars_match_end(arène)` sur `matchmaking`. Il exécute ensuite `/leave` pour chaque joueur de la partie, pour le sortir de la file d'attente. Si un plugin `omnirank` est présent, l'affichage des rangs est suspendu pendant la partie.
 
 ## Réglages et fichiers
 

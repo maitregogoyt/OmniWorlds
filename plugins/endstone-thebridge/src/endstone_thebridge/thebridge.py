@@ -111,6 +111,7 @@ RECO_RECOVERY_TP_DELAYS = (60, 120, 160, 200)
 
 MATCHMAKING_PLUGIN_NAME = "matchmaking"
 MATCHMAKING_END_CALLBACK = "handle_bridge_match_end"
+MATCHMAKING_LEAVE_COMMAND = "leave"
 
 RANK_PLUGIN_NAME = "omnirank"
 RANK_LOOKUP_METHOD = "get_player_rank_tag"
@@ -674,6 +675,19 @@ class BridgePlugin(Plugin):
         else:
             self.check_team_forfeit(lobby_name)
 
+    def leave_queue(self, names):
+        """Run the matchmaking plugin's /leave for the players of a finished match."""
+        if self.server.plugin_manager.get_plugin(MATCHMAKING_PLUGIN_NAME) is None:
+            return
+        for name in names:
+            player = self.server.get_player(name)
+            if player is None or name in self.player_to_match:
+                continue
+            try:
+                player.perform_command(MATCHMAKING_LEAVE_COMMAND)
+            except Exception as error:
+                self.logger.warning(f"Could not remove {name} from the queue: {error}")
+
     def notify_matchmaking_match_end(self, lobby_name: str):
         try:
             plugin_manager = self.server.plugin_manager
@@ -1076,6 +1090,7 @@ class BridgePlugin(Plugin):
         self.unload_match_zone(match)
         self.clear_match_data(match)
         self.notify_matchmaking_match_end(lobby_name)
+        self.leave_queue(match.red_players | match.blue_players)
 
     def end_match_by_forfeit(self, lobby_name: str, left_player_name: str):
         match = self.active_matches.get(lobby_name)
@@ -1126,6 +1141,7 @@ class BridgePlugin(Plugin):
         self.unload_match_zone(match)
         self.clear_match_data(match)
         self.notify_matchmaking_match_end(lobby_name)
+        self.leave_queue(match.red_players | match.blue_players)
 
     def clear_match_data(self, match: BridgeMatch):
         for name in list(match.red_players | match.blue_players):
