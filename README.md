@@ -1,26 +1,25 @@
 # OmniWorlds
 
-Projet central pour organiser les plugins Minecraft Bedrock développés avec [Endstone](https://github.com/EndstoneMC/endstone).
-
-Chaque plugin possède son propre dossier dans `plugins/`, avec le préfixe `OmniWorlds-`. Les dossiers sont des espaces de départ : le code et la configuration de chaque plugin pourront y être ajoutés séparément.
+Mini-jeux Minecraft Bedrock développés avec [Endstone](https://github.com/EndstoneMC/endstone).
 
 ## Plugins
 
-| Dossier | Rôle prévu |
-| --- | --- |
-| [`OmniWorlds-Core`](plugins/OmniWorlds-Core/) | Fonctions partagées entre les plugins OmniWorlds |
-| [`OmniWorlds-MiniGame`](plugins/OmniWorlds-MiniGame/) | Jeux et gestion des parties |
-| [`OmniWorlds-Lobby`](plugins/OmniWorlds-Lobby/) | Lobby, accueil et navigation |
-| [`OmniWorlds-Economy`](plugins/OmniWorlds-Economy/) | Économie et monnaie en jeu |
+Chaque page explique le jeu, les commandes et la création d'une arène.
+
+| Jeu | Version | Équipes | Principe |
+| --- | --- | --- | --- |
+| [TheBridge](plugins/endstone-thebridge/README.md) | 0.1.0 | 1v1, 2v2, 3v3 | Traverser le pont et sauter dans le trou adverse |
+| [BedWars](plugins/endstone-bedwars/README.md) | 0.6.1 | 8 équipes de 3 | Détruire les lits et éliminer les autres équipes |
+| [SheepWars](plugins/endstone-sheepwars/README.md) | 2.1.0 | 2 équipes de 5 | S'affronter à coups de moutons |
 
 ## Organisation
 
-```text
-plugins/
-├── OmniWorlds-Core/
-├── OmniWorlds-MiniGame/
-├── OmniWorlds-Lobby/
-└── OmniWorlds-Economy/
-```
+Chaque plugin a son propre dossier dans `plugins/` :
 
-Chaque plugin pourra suivre une structure indépendante inspirée du projet de référence, par exemple avec son propre `pyproject.toml`, son paquet Python dans `src/` et sa documentation.
+| Élément | Contenu |
+| --- | --- |
+| `README.md` | Documentation du jeu |
+| `src/` | Code du plugin |
+| `dist/` | Fichier `.whl` à installer sur le serveur |
+| `pyproject.toml` | Configuration du paquet Python |
+| `build.bat` | Recompile le plugin sous Windows |
