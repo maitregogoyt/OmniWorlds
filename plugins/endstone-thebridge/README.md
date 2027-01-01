@@ -4,7 +4,7 @@ Deux équipes, rouge et bleue, s'affrontent de part et d'autre d'un pont. Pour m
 
 | | |
 | --- | --- |
-| Version | 0.1.0 |
+| Version | 0.2.0 |
 | Endstone | API 0.11 |
 | Modes | `duel` (1v1), `duo` (2v2), `trio` (3v3) |
 | Durée | 10 minutes maximum |
@@ -20,7 +20,7 @@ Deux équipes, rouge et bleue, s'affrontent de part et d'autre d'un pont. Pour m
 
 ## Installation
 
-1. Copie `dist/endstone_thebridge-0.1.0-py3-none-any.whl` dans le dossier `plugins/` du serveur.
+1. Copie `dist/endstone_thebridge-0.2.0-py3-none-any.whl` dans le dossier `plugins/` du serveur.
 2. Redémarre le serveur.
 3. Active la conservation de l'inventaire :
 
@@ -29,6 +29,10 @@ Deux équipes, rouge et bleue, s'affrontent de part et d'autre d'un pont. Pour m
 ```
 
 Cette règle est importante : à la réapparition, le plugin ne redonne que les blocs. Sans elle, un joueur mort perd son épée, son arc et son armure jusqu'au prochain but.
+
+### Mise à jour automatique
+
+À chaque démarrage, le plugin regarde s'il y a une version plus récente dans les [releases](https://github.com/maitregogoyt/OmniWorlds/releases). Si oui, il la télécharge, supprime l'ancien `.whl` et l'indique dans la console. **Redémarre le serveur** pour l'installer. Sans connexion à GitHub, le plugin garde sa version et fonctionne normalement.
 
 ## Déroulement d'une partie
 
@@ -196,3 +200,7 @@ Les blocs des modèles sont enregistrés dans le monde, sous forme de structures
 | `A match is running in this arena` | Attends la fin de la partie |
 | Les joueurs meurent au mauvais endroit | Le bas de la zone est trop haut : refais l'étape 1 |
 | Les joueurs réapparaissent sans épée | Active `keepinventory` |
+
+## Licence
+
+Usage gratuit et non commercial, avec mention de l'auteur. Voir [LICENSE](LICENSE).

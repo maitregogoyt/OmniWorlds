@@ -4,7 +4,7 @@ Huit équipes de trois joueurs, chacune sur son île avec un lit. Tant que le li
 
 | | |
 | --- | --- |
-| Version | 0.7.2 |
+| Version | 0.8.0 |
 | Endstone | API 0.11 |
 | Mode | `trio` (8 équipes de 3) |
 | Joueurs | 2 à 24 |
@@ -21,10 +21,14 @@ Huit équipes de trois joueurs, chacune sur son île avec un lit. Tant que le li
 
 ## Installation
 
-1. Copie `dist/endstone_bedwars-0.7.2-py3-none-any.whl` dans le dossier `plugins/` du serveur.
+1. Copie `dist/endstone_bedwars-0.8.0-py3-none-any.whl` dans le dossier `plugins/` du serveur.
 2. Redémarre le serveur.
 
 Le plugin dépend de `bedrock-protocol-packets-ng` 0.0.11, qui sert à afficher la boutique sous forme de coffre. Si le coffre ne peut pas s'ouvrir, la boutique s'affiche sous forme de menu.
+
+### Mise à jour automatique
+
+À chaque démarrage, le plugin regarde s'il y a une version plus récente dans les [releases](https://github.com/maitregogoyt/OmniWorlds/releases). Si oui, il la télécharge, supprime l'ancien `.whl` et l'indique dans la console. **Redémarre le serveur** pour l'installer. Sans connexion à GitHub, le plugin garde sa version et fonctionne normalement.
 
 ## Déroulement d'une partie
 
@@ -271,3 +275,7 @@ Les blocs du modèle sont enregistrés dans le monde, sous forme de structures. 
 | `Cannot restore '...'` dans la console | Le modèle a changé de taille : supprime l'arène et replace-la |
 | Un lit ne se casse pas | Le point `bed` est trop loin du lit |
 | Des villageois restent après un crash | `/clearshopsbedwars` |
+
+## Licence
+
+Usage gratuit et non commercial, avec mention de l'auteur. Voir [LICENSE](LICENSE). La bibliothèque `inventoryui` est de Shock95, sous [licence MIT](src/endstone_bedwars/inventoryui/LICENSE).

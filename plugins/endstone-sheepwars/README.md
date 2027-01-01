@@ -4,7 +4,7 @@ Deux équipes de cinq s'affrontent à coups de moutons explosifs, aveuglants ou 
 
 | | |
 | --- | --- |
-| Version | 2.1.1 |
+| Version | 2.2.0 |
 | Endstone | API 0.11 |
 | Mode | `classic` (2 équipes de 5) |
 | Joueurs | 2 à 10 |
@@ -22,10 +22,14 @@ Deux équipes de cinq s'affrontent à coups de moutons explosifs, aveuglants ou 
 
 ## Installation
 
-1. Copie `dist/endstone_sheepwars-2.1.1-py3-none-any.whl` dans le dossier `plugins/` du serveur.
+1. Copie `dist/endstone_sheepwars-2.2.0-py3-none-any.whl` dans le dossier `plugins/` du serveur.
 2. Redémarre le serveur.
 
 Les moutons personnalisés (`omniworlds:boom_sheep`, `omniworlds:boom_sheep_item`, etc.) viennent d'un addon qui n'est pas dans ce dépôt. Sans lui, le plugin fonctionne quand même : il utilise des moutons normaux et de la laine de couleur.
+
+### Mise à jour automatique
+
+À chaque démarrage, le plugin regarde s'il y a une version plus récente dans les [releases](https://github.com/maitregogoyt/OmniWorlds/releases). Si oui, il la télécharge, supprime l'ancien `.whl` et l'indique dans la console. **Redémarre le serveur** pour l'installer. Sans connexion à GitHub, le plugin garde sa version et fonctionne normalement.
 
 ## Déroulement d'une partie
 
@@ -239,3 +243,7 @@ Les blocs du modèle sont enregistrés dans le monde, sous forme de structures. 
 | `Arène indisponible` | Vérifie le nom, ou attends la remise à neuf de l'arène |
 | `Il faut au moins 2 joueurs avec le tag` | Ajoute le tag `SheepWarsLobby01` aux joueurs |
 | `Item ... not found` dans la console | L'addon des moutons n'est pas installé |
+
+## Licence
+
+Usage gratuit et non commercial, avec mention de l'auteur. Voir [LICENSE](LICENSE).

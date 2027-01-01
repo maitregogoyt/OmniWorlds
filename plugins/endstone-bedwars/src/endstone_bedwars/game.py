@@ -24,7 +24,7 @@ from endstone.inventory import ItemStack
 from endstone.level import Location
 from endstone.plugin import Plugin
 
-from . import upgrades
+from . import updater, upgrades
 from .arenas import AREA, ARENA_COMMANDS, ARENA_PERMISSIONS, MAP_POINTS, MODES, TEAMS, ArenaManager
 from .enderchest import EnderChests
 from .items import FIREBALL, TNT, TNT_MAX_DAMAGE, Items, breakable
@@ -122,6 +122,7 @@ class BedWarsPlugin(Plugin):
         self.server.scheduler.run_task(self, self.items.tick, delay=1, period=1)
         self.server.scheduler.run_task(self, self.restore_dirty_arenas, delay=40)
         self.server.scheduler.run_task(self, self.update_name_tags, delay=NAME_TAG_PERIOD_TICKS, period=NAME_TAG_PERIOD_TICKS)
+        updater.start(self)
 
     def on_disable(self):
         for match in list(self.matches.values()):

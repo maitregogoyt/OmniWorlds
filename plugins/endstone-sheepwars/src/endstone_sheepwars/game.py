@@ -28,6 +28,7 @@ from endstone.inventory import ItemStack
 from endstone.level import Location
 from endstone.plugin import Plugin
 
+from . import updater
 from .arenas import AREA, ARENA_COMMANDS, ARENA_PERMISSIONS, MODES, PERMISSION, SHEEP_TAG, TEAMS, ArenaManager
 from .kit import WEAPONS, equip, strip, take_one
 from .magic import MagicWool
@@ -136,6 +137,7 @@ class SheepWarsPlugin(Plugin):
         self.server.scheduler.run_task(self, self.tick, delay=20, period=20)
         self.server.scheduler.run_task(self, self.fast_tick, delay=1, period=1)
         self.server.scheduler.run_task(self, self.restore_dirty_arenas, delay=40)
+        updater.start(self)
 
     def on_disable(self):
         for match in list(self.matches.values()):

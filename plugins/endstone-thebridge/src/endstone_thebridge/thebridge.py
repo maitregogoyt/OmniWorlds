@@ -23,6 +23,7 @@ from endstone.level import Dimension, Location
 from endstone.nbt import CompoundTag, IntTag
 from endstone.plugin import Plugin
 
+from . import updater
 from .arenas import MODES, ArenaManager, make_arena_commands
 
 RED_TERRACOTTA = "minecraft:red_terracotta"
@@ -223,6 +224,7 @@ class BridgePlugin(Plugin):
                 period=RECO_RECOVERY_PERIOD_TICKS,
 )
         self.logger.info("TheBridge enabled.")
+        updater.start(self)
 
     def get_active_state_path(self):
         return self.data_folder / ACTIVE_MATCHES_STATE_FILENAME

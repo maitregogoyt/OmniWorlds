@@ -1,5 +1,12 @@
 # Nouveautés de BedWars
 
+## 0.8.0
+
+- Mise à jour automatique : au démarrage, le plugin télécharge la dernière version depuis GitHub. Elle s'installe au redémarrage suivant.
+- Ajout de la licence OmniWorlds : usage gratuit et non commercial, avec mention de l'auteur.
+
+Installe cette version à la main en remplaçant l'ancien `.whl`. Les suivantes arriveront toutes seules.
+
 ## 0.7.2
 
 - Corrige la mort des joueurs au début de la partie : leur ancienne position au lobby était prise pour une chute dans le vide.
