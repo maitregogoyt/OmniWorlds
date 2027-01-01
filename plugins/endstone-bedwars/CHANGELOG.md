@@ -1,5 +1,9 @@
 # Nouveautés de BedWars
 
+## 0.10.0
+
+- Les boules de feu ennemies peuvent être renvoyées : tape-les en plein vol, elles partent là où tu regardes.
+
 ## 0.9.1
 
 - À la fin d'une partie, les joueurs quittent automatiquement la file d'attente (`/leave`).

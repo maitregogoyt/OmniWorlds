@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "endstone-bedwars"
-version = "0.9.1"
+version = "0.10.0"
 description = "BedWars minigame (8 teams of 3) for Endstone Bedrock servers"
 requires-python = ">=3.9"
 dependencies = [

@@ -10,6 +10,7 @@ from endstone.event import (
     ActorKnockbackEvent,
     BlockBreakEvent,
     BlockPlaceEvent,
+    PacketReceiveEvent,
     PlayerDeathEvent,
     PlayerDropItemEvent,
     PlayerInteractEvent,
@@ -39,6 +40,7 @@ MATCHMAKING_LEAVE_COMMAND = "leave"
 PLAYER_TAG = "bedwars"
 RESPAWN_SECONDS = 5
 COUNTDOWN_SECONDS = 5
+ANIMATE_PACKET = 44
 MATCH_SECONDS = 40 * 60
 LAST_SECONDS = 2 * 60
 END_DELAY_TICKS = 100
@@ -694,13 +696,24 @@ class BedWarsPlugin(Plugin):
     @event_handler
     def on_player_interact(self, event: PlayerInteractEvent):
         state = self.states.get(event.player.name)
-        if state is None or event.item is None or event.item.type.id != FIREBALL:
+        if state is None:
+            return
+        if event.action in (PlayerInteractEvent.Action.LEFT_CLICK_AIR, PlayerInteractEvent.Action.LEFT_CLICK_BLOCK):
+            self.items.swing(event.player.name)
+            return
+        if event.item is None or event.item.type.id != FIREBALL:
             return
         if event.action not in (PlayerInteractEvent.Action.RIGHT_CLICK_AIR, PlayerInteractEvent.Action.RIGHT_CLICK_BLOCK):
             return
         cancel(event)
         if state.alive and not state.match.ended and state.match.elapsed >= 0:
             self.items.throw_fireball(event.player, state)
+
+    @event_handler
+    def on_packet_receive(self, event: PacketReceiveEvent):
+        # Punching an entity that is not a mob, like a fireball, has no event of its own.
+        if event.packet_id == ANIMATE_PACKET and self.items.fireballs and event.player is not None:
+            self.items.swing(event.player.name)
 
     @event_handler
     def on_actor_explode(self, event: ActorExplodeEvent):

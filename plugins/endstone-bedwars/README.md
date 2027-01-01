@@ -4,7 +4,7 @@ Huit équipes de trois joueurs, chacune sur son île avec un lit. Tant que le li
 
 | | |
 | --- | --- |
-| Version | 0.9.1 |
+| Version | 0.10.0 |
 | Endstone | API 0.11 |
 | Mode | `trio` (8 équipes de 3) |
 | Joueurs | 2 à 24 |
@@ -79,7 +79,7 @@ La barre en haut de l'écran montre le temps restant. Elle devient rouge pour le
 ### Objets spéciaux
 
 - **TNT** : s'allume dès qu'elle est posée.
-- **Boule de feu** : clic droit pour la lancer. Elle explose, blesse et repousse les joueurs.
+- **Boule de feu** : clic droit pour la lancer. Elle explose, blesse et repousse les joueurs. Tape une boule de feu ennemie en plein vol (clic gauche) pour la renvoyer là où tu regardes.
 - Chacun a un délai de 3 secondes entre deux utilisations.
 - Leurs explosions détruisent seulement la laine, la terre cuite, les planches et la pierre de l'End posées par les joueurs. L'obsidienne résiste.
 

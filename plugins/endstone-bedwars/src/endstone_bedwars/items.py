@@ -15,6 +15,9 @@ FIREBALL_LIFETIME = 80
 FIREBALL_RADIUS = 2.5
 FIREBALL_DAMAGE_RADIUS = 4.0
 FIREBALL_DAMAGE = 4
+FIREBALL_REACH = 4.5
+FIREBALL_HIT_RADIUS = 1.2
+SWING_SECONDS = 0.25
 TNT_MAX_DAMAGE = 8
 PUSH_HORIZONTAL = 1.1
 PUSH_VERTICAL = 0.9
@@ -22,6 +25,11 @@ PUSH_VERTICAL = 0.9
 
 def breakable(block_type):
     return block_type.endswith(("_wool", "_terracotta")) or block_type in ("minecraft:oak_planks", "minecraft:end_stone")
+
+
+def look(loc):
+    yaw, pitch = math.radians(loc.yaw), math.radians(loc.pitch)
+    return (-math.sin(yaw) * math.cos(pitch), -math.sin(pitch), math.cos(yaw) * math.cos(pitch))
 
 
 @dataclass
@@ -42,6 +50,7 @@ class Items:
         self.cooldowns = {}
         self.fireballs = []
         self.pushes = {}
+        self.swings = {}
         self.counter = 0
 
     def ready(self, player, item):
@@ -83,8 +92,7 @@ class Items:
         name = player.name
         self.plugin.later(1, lambda: self.consume(name, FIREBALL))
         loc = player.location
-        yaw, pitch = math.radians(loc.yaw), math.radians(loc.pitch)
-        direction = (-math.sin(yaw) * math.cos(pitch), -math.sin(pitch), math.cos(yaw) * math.cos(pitch))
+        direction = look(loc)
         position = [loc.x + direction[0], loc.y + 1.5 + direction[1], loc.z + direction[2]]
         self.counter += 1
         tag = f"bw_fireball_{self.counter}"
@@ -107,6 +115,7 @@ class Items:
             if ball.match.ended:
                 self.remove(ball)
                 continue
+            self.deflect(ball)
             ball.age += 1
             dimension = self.plugin.dimension(ball.match.arena["dimension"])
             hit = ball.age > FIREBALL_LIFETIME
@@ -128,6 +137,30 @@ class Items:
                 ball.actor_id = None
             if hit:
                 self.explode(ball, dimension)
+
+    def swing(self, name):
+        if self.fireballs:
+            self.swings[name] = time.monotonic()
+
+    def deflect(self, ball):
+        """Send the fireball where an enemy looks, if they just punched towards it."""
+        for player, state in self.plugin.online(ball.match):
+            if not state.alive or state.team == ball.team:
+                continue
+            if time.monotonic() - self.swings.get(player.name, -math.inf) > SWING_SECONDS:
+                continue
+            loc = player.location
+            aim = look(loc)
+            offset = [ball.position[0] - loc.x, ball.position[1] - loc.y - 1.62, ball.position[2] - loc.z]
+            ahead = sum(offset[i] * aim[i] for i in range(3))
+            aside = math.dist(offset, [v * ahead for v in aim])
+            if not 0 < ahead <= FIREBALL_REACH or aside > FIREBALL_HIT_RADIUS:
+                continue
+            del self.swings[player.name]
+            ball.owner, ball.team, ball.direction, ball.age = player.name, state.team, aim, 0
+            for listener, _ in self.plugin.online(ball.match):
+                listener.play_sound(loc, "mob.ghast.fireball", 1.0, 1.4)
+            return
 
     def touches_enemy(self, ball):
         for player, state in self.plugin.online(ball.match):
