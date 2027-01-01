@@ -229,7 +229,7 @@ class BedWarsPlugin(Plugin):
             villager = dimension.spawn_actor(Location(dimension, x, y, z, yaw=yaw), "minecraft:villager_v2")
             villager.name_tag = "§eBoutique"
             villager.add_scoreboard_tag("bedwars_shop")
-            match.villagers.append((villager, (x, y, z, yaw)))
+            match.villagers.append((villager.id, (x, y, z, yaw)))
             point = match.arena["points"]["teams"][team].get("upgrade")
             if point:
                 x, y, z, yaw = point
@@ -237,7 +237,7 @@ class BedWarsPlugin(Plugin):
                 npc.name_tag = "§bAméliorations"
                 npc.add_scoreboard_tag("bedwars_shop")
                 npc.add_scoreboard_tag("bedwars_upgrade")
-                match.villagers.append((npc, (x, y, z, yaw)))
+                match.villagers.append((npc.id, (x, y, z, yaw)))
         self.trace("10 holograms")
         self.spawn_holograms(match, dimension)
         self.trace("11 npc effects")
@@ -253,13 +253,17 @@ class BedWarsPlugin(Plugin):
                 holder.add_scoreboard_tag("bedwars_holo")
                 holder.is_name_tag_visible = True
                 holder.is_name_tag_always_visible = True
-                match.villagers.append((holder, spot))
-                match.holograms.append((holder, kind))
+                match.villagers.append((holder.id, spot))
+                match.holograms.append((holder.id, kind))
         self.arenas.command(match.arena["dimension"], "effect @e[tag=bedwars_holo] invisibility 100000 0 true", quiet=True)
         self.update_holograms(match)
 
     def update_holograms(self, match):
-        for holder, kind in match.holograms:
+        actors = self.actors(actor_id for actor_id, _ in match.holograms)
+        for actor_id, kind in match.holograms:
+            holder = actors.get(actor_id)
+            if holder is None:
+                continue
             interval = MAP_GENERATORS[kind][1]
             remaining = interval - max(match.elapsed, 0) % interval
             try:
@@ -406,7 +410,11 @@ class BedWarsPlugin(Plugin):
 
     def keep_villagers(self, match):
         dimension = self.dimension(match.arena["dimension"])
-        for villager, (x, y, z, yaw) in match.villagers:
+        actors = self.actors(actor_id for actor_id, _ in match.villagers)
+        for actor_id, (x, y, z, yaw) in match.villagers:
+            villager = actors.get(actor_id)
+            if villager is None:
+                continue
             try:
                 villager.teleport(Location(dimension, x, y, z, yaw=yaw))
             except Exception:
@@ -446,7 +454,7 @@ class BedWarsPlugin(Plugin):
         self.notify_matchmaking(match.name)
 
     def remove_villagers(self, match):
-        for villager, _ in match.villagers:
+        for villager in self.actors(actor_id for actor_id, _ in match.villagers).values():
             try:
                 villager.remove()
             except Exception as error:
@@ -514,6 +522,17 @@ class BedWarsPlugin(Plugin):
             if dimension.name.lower().replace("_", "").replace(" ", "") == wanted:
                 return dimension
         return self.server.level.dimensions[0]
+
+    def actors(self, ids):
+        # Endstone frees an actor's object with its entity, and touching it afterwards crashes the server
+        # (even is_valid, and try/except does not help). Keep ids between ticks, never actors.
+        wanted = set(ids)
+        if not wanted:
+            return {}
+        return {actor.id: actor for actor in self.server.level.actors if actor.id in wanted}
+
+    def actor(self, actor_id):
+        return self.actors((actor_id,)).get(actor_id)
 
     def later(self, ticks, fn):
         self.server.scheduler.run_task(self, fn, delay=ticks)
@@ -730,4 +749,10 @@ class BedWarsPlugin(Plugin):
         tags = event.actor.scoreboard_tags
         if "bedwars_holo" not in tags and self.can_shop(player) is not None:
             upgrade = "bedwars_upgrade" in tags
-            self.later(1, lambda: self.shop.open(player, upgrade))
+            name = player.name
+            self.later(1, lambda: self.open_shop(name, upgrade))
+
+    def open_shop(self, name, upgrade):
+        player = self.server.get_player(name)
+        if player is not None:
+            self.shop.open(player, upgrade)

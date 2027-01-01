@@ -31,7 +31,7 @@ class Fireball:
     team: str
     position: list
     direction: tuple
-    actor: object
+    actor_id: int | None
     tag: str
     age: int = 0
 
@@ -92,13 +92,15 @@ class Items:
         try:
             actor = dimension.spawn_actor(Location(dimension, *position), "minecraft:fireball")
             actor.add_scoreboard_tag(tag)
+            actor_id = actor.id
         except Exception as error:
-            actor = None
+            actor_id = None
             self.plugin.logger.warning(f"Could not spawn a fireball: {error}")
-        self.fireballs.append(Fireball(state.match, name, state.team, position, direction, actor, tag))
+        self.fireballs.append(Fireball(state.match, name, state.team, position, direction, actor_id, tag))
         player.play_sound(loc, "mob.ghast.fireball", 1.0, 1.0)
 
     def tick(self):
+        actors = self.plugin.actors(b.actor_id for b in self.fireballs if b.actor_id is not None)
         for ball in list(self.fireballs):
             if ball.match.ended:
                 self.remove(ball)
@@ -117,11 +119,11 @@ class Items:
                 hit = dimension.get_block_at(*cell).type != "minecraft:air" or self.touches_enemy(ball)
             if ball not in self.fireballs:
                 continue
-            if ball.actor is not None:
-                try:
-                    ball.actor.teleport(Location(dimension, *ball.position))
-                except Exception:
-                    ball.actor = None
+            actor = actors.get(ball.actor_id)
+            if actor is None:
+                ball.actor_id = None
+            else:
+                actor.teleport(Location(dimension, *ball.position))
             if hit:
                 self.explode(ball, dimension)
 
@@ -159,7 +161,7 @@ class Items:
             self.pushes[player.name] = (Vector(offset[0] * scale, PUSH_VERTICAL * falloff, offset[2] * scale), time.monotonic())
             if player.name != ball.owner and state.team != ball.team:
                 state.last_attacker = ball.owner
-            cause = f"entity_attack entity @e[tag={ball.tag},c=1]" if ball.actor is not None else "entity_explosion"
+            cause = f"entity_attack entity @e[tag={ball.tag},c=1]" if ball.actor_id is not None else "entity_explosion"
             self.plugin.arenas.command(match.arena["dimension"], f'damage "{player.name}" {FIREBALL_DAMAGE} {cause}', quiet=True)
         self.remove(ball)
 
@@ -170,8 +172,9 @@ class Items:
     def remove(self, ball):
         if ball in self.fireballs:
             self.fireballs.remove(ball)
-        if ball.actor is not None:
+        actor = self.plugin.actor(ball.actor_id) if ball.actor_id is not None else None
+        if actor is not None:
             try:
-                ball.actor.remove()
+                actor.remove()
             except Exception as error:
                 self.plugin.logger.warning(f"Could not remove a fireball: {error}")

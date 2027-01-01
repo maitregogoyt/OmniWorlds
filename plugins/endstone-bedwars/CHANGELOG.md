@@ -1,5 +1,16 @@
 # Nouveautés de BedWars
 
+## 0.7.1
+
+### Corrections
+
+- Le serveur ne plante plus (SIGSEGV dans `Actor.teleport`) quand une boule de feu, un villageois ou un hologramme disparaît pendant une partie.
+- Le serveur ne plante plus si un joueur se déconnecte juste après avoir cliqué sur un villageois, ou juste après `/placearenabedwars`.
+
+### Mise à jour
+
+Remplace l'ancien `.whl` de BedWars dans `plugins/` et redémarre le serveur. Les arènes ne changent pas.
+
 ## 0.7.0
 
 ### Nouveautés

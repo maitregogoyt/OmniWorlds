@@ -521,6 +521,17 @@ class SheepWarsPlugin(Plugin):
                 return dimension
         return self.server.level.dimensions[0]
 
+    def actors(self, ids):
+        # Endstone frees an actor's object with its entity, and touching it afterwards crashes the server
+        # (even is_valid, and try/except does not help). Keep ids between ticks, never actors.
+        wanted = set(ids)
+        if not wanted:
+            return {}
+        return {actor.id: actor for actor in self.server.level.actors if actor.id in wanted}
+
+    def actor(self, actor_id):
+        return self.actors((actor_id,)).get(actor_id)
+
     def later(self, ticks, fn):
         self.server.scheduler.run_task(self, fn, delay=ticks)
 

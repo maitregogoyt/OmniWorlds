@@ -360,7 +360,15 @@ class ArenaManager:
         self.data["arenas"][name] = arena
         self.save()
         sender.send_message(f"Placing '{name}'...")
-        self.restore(name, lambda: sender.send_message(f"Arena '{name}' ready."))
+        player_name = sender.name if isinstance(sender, Player) else None
+
+        def ready():
+            server = self.plugin.server
+            target = server.get_player(player_name) if player_name else server.command_sender
+            if target is not None:
+                target.send_message(f"Arena '{name}' ready.")
+
+        self.restore(name, ready)
 
     def _do_cutarena(self, sender, args):
         name = args[0] if args else ""
