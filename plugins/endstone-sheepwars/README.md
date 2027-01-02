@@ -4,7 +4,7 @@ Deux équipes de cinq s'affrontent à coups de moutons explosifs, aveuglants ou 
 
 | | |
 | --- | --- |
-| Version | 2.3.2 |
+| Version | 2.4.0 |
 | Endstone | API 0.11 |
 | Mode | `classic` (2 équipes de 5) |
 | Joueurs | 2 à 10 |
@@ -52,6 +52,8 @@ Supprime `no-update` pour réactiver les mises à jour automatiques.
 5. La dernière équipe en vie gagne. Au temps, c'est celle qui a le plus de survivants, puis le plus de vie au total. Sinon, c'est une égalité.
 
 La barre en haut de l'écran montre les joueurs en vie et le temps restant. La barre d'expérience montre le temps avant le prochain mouton.
+
+Au-dessus de chaque joueur s'affichent son équipe, sa vie et son pseudo. La vie est verte à partir de 16, jaune à partir de 11, orange à partir de 6, puis rouge.
 
 ### Kit de départ
 

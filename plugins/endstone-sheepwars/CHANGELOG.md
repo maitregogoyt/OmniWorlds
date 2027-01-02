@@ -1,5 +1,10 @@
 # Nouveautés de SheepWars
 
+## 2.4.0
+
+- Nouveau nom au-dessus des joueurs : équipe et vie sur la première ligne, pseudo en dessous. La couleur de la vie va du vert au rouge.
+- Un message explique le but du jeu au début de la partie.
+
 ## 2.3.2
 
 - Corrige la mise à jour automatique, qui échouait avec « rate limit exceeded » chez certains hébergeurs.

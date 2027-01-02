@@ -57,6 +57,8 @@ FORGE = (("minecraft:iron_ingot", 1), ("minecraft:gold_ingot", 6))
 MAP_GENERATORS = {"diamond": ("minecraft:diamond", (30, 20, 15)), "emerald": ("minecraft:emerald", (60, 40, 30))}
 # Match time at which the generators reach levels 2 and 3.
 GENERATOR_LEVEL_TIMES = {"diamond": (10 * 60, 20 * 60), "emerald": (15 * 60, 20 * 60)}
+TEAM_TAGS = {"red": "§4[RED]", "blue": "§9[BLUE]", "green": "§a[GREEN]", "yellow": "§e[YELLOW]",
+             "cyan": "§3[CYAN]", "white": "§f[WHITE]", "pink": "§d[PINK]", "gray": "§8[GRAY]"}
 TEAM_NAMES = {"red": "§cRouge", "blue": "§9Bleue", "green": "§aVerte", "yellow": "§eJaune",
               "cyan": "§3Cyan", "white": "§fBlanche", "pink": "§dRose", "gray": "§8Grise"}
 
@@ -104,6 +106,13 @@ class Match:
 
 def cancel(event):
     event.is_cancelled = True
+
+
+def name_tag(team, name, health):
+    """Name shown above a player. The health color goes from green to red."""
+    hp = max(0, math.ceil(health))
+    color = "§a" if hp >= 16 else "§e" if hp >= 11 else "§6" if hp >= 6 else "§c"
+    return f"{TEAM_TAGS[team]} | {color}{hp} \u2764\n§f{name}"
 
 
 class BedWarsPlugin(Plugin):
@@ -237,6 +246,9 @@ class BedWarsPlugin(Plugin):
             self.ender_chests.stash(player)
             self.spawn(player, state)
             player.send_message(f"§fTu es dans l'équipe {TEAM_NAMES[team]}")
+        self.broadcast(match, "§bLa partie va commencer ! §fProtège ton §elit§f : tant qu'il est debout, tu réapparais. "
+                              "Détruis ceux des autres équipes : la §edernière équipe en vie §fgagne. "
+                              f"Tu as §e{MATCH_SECONDS // 60} minutes§f !")
         self.later(40, lambda: self.spawn_villagers(match))
         for team in TEAMS:
             if team not in match.beds:
@@ -323,7 +335,7 @@ class BedWarsPlugin(Plugin):
             level = self.generator_level(match, hologram.kind)
             remaining = self.next_drop(match, hologram.kind)
             when = f"dans §e{remaining}s" if remaining else "§emaintenant !"
-            holder.name_tag = f"{GENERATOR_NAMES[hologram.kind]} §7niveau {level + 1}\n§f{when}"
+            holder.name_tag = f"{GENERATOR_NAMES[hologram.kind]} §7| §eNiveau {level + 1}\n§f{when}"
 
     def announce_generators(self, match):
         kinds = [kind for kind in MAP_POINTS if match.elapsed in GENERATOR_LEVEL_TIMES[kind]]
@@ -354,12 +366,11 @@ class BedWarsPlugin(Plugin):
             if match.ended:
                 continue
             for player, state in self.online(match):
-                name = TEAM_NAMES[state.team]
                 first = player.name not in match.tagged
                 if first:
                     match.tagged.add(player.name)
                     self.trace(f"13 name tag {player.name}")
-                player.name_tag = f"{name[:2]}[{name[2:]}]\n§f{player.name} §a{math.ceil(player.health)}\u2764"
+                player.name_tag = name_tag(state.team, player.name, player.health)
                 player.is_name_tag_visible = True
                 player.is_name_tag_always_visible = True
                 if first:

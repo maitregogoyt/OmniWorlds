@@ -1,5 +1,9 @@
 # Nouveautés de TheBridge
 
+## 0.4.0
+
+- Nouveau nom au-dessus des joueurs : équipe et vie sur la première ligne, pseudo en dessous. La couleur de la vie va du vert au rouge.
+
 ## 0.3.3
 
 - Corrige la mise à jour automatique, qui échouait avec « rate limit exceeded » chez certains hébergeurs.

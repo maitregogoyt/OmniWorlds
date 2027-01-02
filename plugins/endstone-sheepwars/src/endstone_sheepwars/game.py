@@ -49,8 +49,8 @@ SUDDEN_DEATH_SHEEP_SECONDS = 7
 ARROWS_PER_SHEEP = 1
 END_DELAY_TICKS = 120
 BLAME_SECONDS = 10
-HEART = "\u2764"
 TEAM_NAMES = {"red": "§cRouge", "blue": "§9Bleue"}
+TEAM_TAGS = {"red": "§4[RED]", "blue": "§9[BLUE]"}
 TEAM_COLORS = {"red": "§c", "blue": "§9"}
 
 
@@ -95,6 +95,13 @@ class Match:
 
 def cancel(event):
     event.is_cancelled = True
+
+
+def name_tag(team, name, health):
+    """Name shown above a player. The health color goes from green to red."""
+    hp = max(0, math.ceil(health))
+    color = "§a" if hp >= 16 else "§e" if hp >= 11 else "§6" if hp >= 6 else "§c"
+    return f"{TEAM_TAGS[team]} | {color}{hp} \u2764\n§f{name}"
 
 
 class SheepWarsPlugin(Plugin):
@@ -257,6 +264,9 @@ class SheepWarsPlugin(Plugin):
             self.spawn(player, state)
             player.send_message(f"§fTu es dans l'équipe {TEAM_NAMES[team]}")
             player.send_message("§7Clic droit : lancer en cloche. Clic gauche : tir tendu.")
+        self.broadcast(match, "§bLa partie va commencer ! §fTu reçois des §emoutons spéciaux §fà lancer sur l'équipe adverse. "
+                              f"Élimine tous ses joueurs en moins de §e{MATCH_SECONDS // 60} minutes §fpour gagner. "
+                              "À la fin du temps, l'équipe avec le plus de joueurs en vie gagne !")
         self.update_hud(match)
 
     def spawn_point(self, state):
@@ -412,7 +422,7 @@ class SheepWarsPlugin(Plugin):
                 self.update_name(player, state)
 
     def update_name(self, player, state):
-        tag = f"{TEAM_COLORS[state.team]}{player.name} §f{max(0, player.health)}§c{HEART}"
+        tag = name_tag(state.team, player.name, player.health)
         if player.name_tag != tag:
             player.name_tag = tag
 

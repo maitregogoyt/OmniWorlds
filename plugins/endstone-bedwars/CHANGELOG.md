@@ -1,5 +1,11 @@
 # Nouveautés de BedWars
 
+## 0.12.0
+
+- Nouveau nom au-dessus des joueurs : équipe et vie sur la première ligne, pseudo en dessous. La couleur de la vie va du vert au rouge.
+- Un message explique le but du jeu au début de la partie.
+- Le texte au-dessus des générateurs devient « Diamant | Niveau 1 », avec le timer en dessous.
+
 ## 0.11.1
 
 - Corrige la mise à jour automatique, qui échouait avec « rate limit exceeded » chez certains hébergeurs.

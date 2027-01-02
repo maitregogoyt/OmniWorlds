@@ -4,7 +4,7 @@ Deux équipes, rouge et bleue, s'affrontent de part et d'autre d'un pont. Pour m
 
 | | |
 | --- | --- |
-| Version | 0.3.3 |
+| Version | 0.4.0 |
 | Endstone | API 0.11 |
 | Modes | `duel` (1v1), `duo` (2v2), `trio` (3v3) |
 | Durée | 10 minutes maximum |
@@ -54,6 +54,8 @@ Supprime `no-update` pour réactiver les mises à jour automatiques.
 4. La partie s'arrête à 5 points ou au bout de 10 minutes. Au temps, l'équipe qui a le plus de points gagne ; à score égal, c'est un match nul.
 
 La barre en haut de l'écran montre le score des deux équipes et le temps restant. Elle devient rouge pour les 2 dernières minutes.
+
+Au-dessus de chaque joueur s'affichent son équipe, sa vie et son pseudo. La vie est verte à partir de 16, jaune à partir de 11, orange à partir de 6, puis rouge.
 
 ### Kit de départ
 

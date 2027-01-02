@@ -69,7 +69,7 @@ TITLE_FADE_IN = 5
 TITLE_STAY = 30
 TITLE_FADE_OUT = 5
 
-TEAM_TAG_LABEL = {"red": "\u00a7c[Red]", "blue": "\u00a79[Blue]"}
+TEAM_TAG_LABEL = {"red": "\u00a74[RED]", "blue": "\u00a79[BLUE]"}
 
 HP_COLOR_TIER_1 = "\u00a7a"
 HP_COLOR_TIER_2 = "\u00a7e"
@@ -2333,7 +2333,7 @@ class BridgePlugin(Plugin):
             hp = 0
         hp_color = self.get_hp_color(hp)
         try:
-            player.name_tag = f"{label} {hp_color}{hp}{HEART_SYMBOL}"
+            player.name_tag = f"{label} | {hp_color}{hp} {HEART_SYMBOL}\n\u00a7f{player.name}"
             player.is_name_tag_visible = True
             player.is_name_tag_always_visible = True
         except Exception as error:

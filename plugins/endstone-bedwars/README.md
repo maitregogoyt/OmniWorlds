@@ -4,7 +4,7 @@ Huit équipes de trois joueurs, chacune sur son île avec un lit. Tant que le li
 
 | | |
 | --- | --- |
-| Version | 0.11.1 |
+| Version | 0.12.0 |
 | Endstone | API 0.11 |
 | Mode | `trio` (8 équipes de 3) |
 | Joueurs | 2 à 24 |
@@ -50,6 +50,8 @@ Supprime `no-update` pour réactiver les mises à jour automatiques.
 4. Quand il ne reste qu'une équipe, elle gagne. Les joueurs reviennent au lobby et l'arène se remet à neuf.
 
 La barre en haut de l'écran montre le temps restant. Elle devient rouge pour les 2 dernières minutes.
+
+Au-dessus de chaque joueur s'affichent son équipe, sa vie et son pseudo. La vie est verte à partir de 16, jaune à partir de 11, orange à partir de 6, puis rouge.
 
 ### Mort et réapparition
 
